@@ -1,5 +1,5 @@
 # Capstr
-## A free,open-source captioning option for live theatre
+## A free, open-source captioning option for live theatre
 
 <img width="1157" height="991" alt="capstr screenshot" src="https://github.com/user-attachments/assets/9d9b3d26-a4e6-433b-bba5-cebc3489b09b" />
 
@@ -19,7 +19,7 @@ Captioning is an art in itself - where to break lines, the time each caption is 
 
 ## Installation
 
-Please download the latest version from Releases.
+Please download the latest version from [Releases](https://github.com/capstr/capstr/releases).
 
 ### Mac Installation
 Download the dmg and move capstr into your Applications folder.
