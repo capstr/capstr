@@ -106,6 +106,8 @@ if (!gotTheLock) {
         mainWindow = new BrowserWindow({
             width: 1080,
             height: 900,
+            minWidth: 1080,
+            minHeight: 900,
             titleBarStyle: 'hidden',
             //frame: false,
             // expose window controlls in Windows/Linux

@@ -741,14 +741,7 @@
 
 
             document.addEventListener('keydown', (event) => {
-                if (event.key === 'Alt') {
-                    searchInput.focus();
-                    searchInput.select(); // Selects existing text so user can overwrite immediately
-                }
-                if (event.key === 'Control') {
-                    typeInput.focus();
-                    typeInput.select(); // Selects existing text so user can overwrite immediately
-                }
+
                 if (event.key === 'Escape') {
                     sendBlank();
                 }
@@ -758,6 +751,16 @@
                     if (event.key === 'Enter') {
                         event.preventDefault(); // Prevents the line break
                     }
+
+                    if (event.key === 'Alt') {
+                        searchInput.focus();
+                        searchInput.select(); // Selects existing text so user can overwrite immediately
+                    }
+                    if (event.key === 'Control') {
+                        typeInput.focus();
+                        typeInput.select(); // Selects existing text so user can overwrite immediately
+                    }
+
                     if (!keyIsPressed) { // Disable key events if editing
                         keyIsPressed = true;
                         console.log('Key is pressed');
