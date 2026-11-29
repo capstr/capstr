@@ -25,7 +25,8 @@ Please download the latest version from Releases.
 Download the dmg and move capstr into your Applications folder.
 As the app is unsigned, so you will likely encounter a popup telling you that it cannot be opened. This can be bypassed by going to your Mac's system **Settings>Privacy & Security**, scrolling down and allowing capstr. It should then open.
 
-### *Windows build coming soon*
+### Windows Installation
+Download the .exe and run it. It will install capstr and can be run from shortcut or searching in your start menu.
 
 ## Boot Screen
 The first thing you will see when capstr opens is the boot screen, which asks you to select a network adapter, choose a network port and a serial port.
