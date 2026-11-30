@@ -51,10 +51,10 @@
             </div>
 
         </div>
-    
 
-    <!-- Font Selection Popup -->
-    <!--     <div id="fontPopup" class="popup" style="display:none;">
+
+        <!-- Font Selection Popup -->
+        <!--     <div id="fontPopup" class="popup" style="display:none;">
         <div class="popup-content">
             <span class="close">&times;</span>
             <h2> </h2>
@@ -66,70 +66,78 @@
     </div> -->
 
 
-    <!-- Settings Popup -->
-    <div id="settingsPopup" class="popup" style="display:none;">
-        <div class="popup-content">
-            <h3 class="popup-title">
+        <!-- Settings Popup -->
+        <div id="settingsPopup" class="popup" style="display:none;">
+            <div class="popup-content">
+                <h3 class="popup-title">
                     Settings
                 </h3>
-            <div id="langdiv" class="settingsBox">
-                <div id="showLangs" class="settingsButton topLevel collapsible"><span id="langLabel">Language:</span></div>
-                <div class="langOptions" id="langOptions"></div>
-            </div>
-            <!--             <h3>Use Color Coding</h3>
+                <div id="langdiv" class="settingsBox">
+                    <div id="showLangs" class="settingsButton topLevel collapsible"><span
+                            id="langLabel">Language:</span></div>
+                    <div class="langOptions" id="langOptions"></div>
+                </div>
+                <!--             <h3>Use Color Coding</h3>
             <label class="switch">
                 <input type="checkbox" id="colorCheckbox">
                 <span class="slider-switch"></span>
             </label> -->
-            <div class="settingsButton topLevel" id="colorCheckbox">Use Character Colors: Off</div>
-            <div class="settingsButton topLevel" id="ghostCheckbox">Show Previous 2 Captions: On</div>
-            <!--             <h3>Show Previous 2 Captions</h3>
+                <div class="settingsButton topLevel" id="colorCheckbox">Use Character Colors: Off</div>
+                <div class="settingsButton topLevel" id="ghostCheckbox">Show Previous 2 Captions: On</div>
+                <!--             <h3>Show Previous 2 Captions</h3>
             <label class="switch">
                 <input type="checkbox" id="ghostCheckbox">
                 <span class="slider-switch"></span>
             </label> -->
-            <div id="fontDiv" class="settingsBox collapsed">
-                <div id="showFonts" class="settingsButton topLevel collapsible"><span id="fontLabel">Font:</span></div>
-                <div id="fontOptions" style="display:none">
-                    <div class="settingsButton" id="defaultFont">Default (Sans Serif)</div>
-                    <div class="settingsButton" id="tnrFont">Times New Roman</div>
-                    <div class="settingsButton" id="csFont">Comic Sans</div>
-                    <div class="settingsButton" id="odFont">Open Dyslexic</div>
+                <div id="fontDiv" class="settingsBox collapsed">
+                    <div id="showFonts" class="settingsButton topLevel collapsible"><span id="fontLabel">Font:</span>
+                    </div>
+                    <div id="fontOptions" style="display:none">
+                        <div class="settingsButton" id="defaultFont">Default (Sans Serif)</div>
+                        <div class="settingsButton" id="tnrFont">Times New Roman</div>
+                        <div class="settingsButton" id="csFont">Comic Sans</div>
+                        <div class="settingsButton" id="odFont">Open Dyslexic</div>
+                    </div>
+                </div>
+
+                <div id="scale">
+                    <div>Font Size: <span id="fontSizeValue">100%</span></div>
+                    <div><input type="range" class="slider" id="fontSizeSlider" min="50" max="200" value="100"></div>
+                    <!-- Adjust min, max, value as needed -->
                 </div>
             </div>
+        </div>
 
-            <div id="scale">
-                <div>Font Size: <span id="fontSizeValue">100%</span></div>
-                <div><input type="range" class="slider" id="fontSizeSlider" min="50" max="200" value="100"></div>
-                <!-- Adjust min, max, value as needed -->
+        <div id="instructionPopup" class="popup" style="display:block;">
+            <div class="popup-content">
+                <div>
+                    <h3 class="popup-title">
+                        Welcome to <span id="venuename">Capstr</span>!
+                    </h3>
+                    <p><b>Please respect your fellow audience members by:</b></p>
+                    <div id="rules">
+                    <div class="emoji dnd"></div>
+                    <div class="yes">Putting your phone on silent and/or Do Not Disturb mode</div>
+                    <div class="emoji notext"></div>
+                    <div class="no">Not checking texts/emails/social media or making calls</div>
+                    <div class="emoji nophoto"></div>
+                    <div class="no">Not taking photos or videos</div>
+                    <div class="emoji brightness"></div>
+                    <div class="yes">Turning down your screen brightness</div>
+                    </div>
+                    <p>In the unlikely event you lose connection, a ⚠️ icon will appear in the top right.
+                        Refresh the
+                        page to reconnect.</p>
+                </div>
+                <button class="button close" id="okButton"> Got it </button>
+            </div>
+        </div>
+
+        <div id="imgPopup" class="popup-img" style="display:none;">
+            <div class="popup-img">
             </div>
         </div>
     </div>
-
-    <div id="instructionPopup" class="popup" style="display:block;">
-        <div class="popup-content">
-            <div>
-                <h3 class="popup-title">
-                    Welcome to <span id="venuename">Capstr</span>!
-                </h3>
-                <p><b>Please respect your fellow audience members by:</b></p>
-                <p>✅ Putting your phone on silent and/or Do Not Disturb mode</p>
-                <p>🚫 Refraining from checking texts/emails/social media or making calls</p>
-                <p>🚫 Not taking photos or videos</p>
-                <p>✅ Turning down your screen brightness</p>
-                <br>
-                <p>In the unlikely event you lose connection, a little ⚠️ icon will appear in the top right. Refresh the
-                    page to reconnect.</p>
-            </div>
-            <button class="button close" id="okButton"> Got it </button>
-        </div>
-    </div>
-
-    <div id="imgPopup" class="popup-img" style="display:none;">
-        <div class="popup-img">
-        </div>
-    </div>
-</div>
 
     <!-- JavaScript for client interaction -->
     <script>
@@ -155,11 +163,11 @@
             'You can adjust the appearance of the text with the buttons below.',
             'Capstr is best viewed with your device in portait mode.',
             ];
-
+ 
             // cycle through texts
             let currentTextIndex = 0;
             let cycleInterval;
-
+ 
             */
 
             // connection indicator
@@ -212,7 +220,7 @@
 
             if (mode == 'opmonitor') {
 
-                opSize = 1;
+                opSize = 0.75;
                 settingsIcon.style.display = 'none';
             }
 
@@ -324,8 +332,18 @@
                 // sqrt(width * height) scales with viewport AREA rather than just height, so
                 // rotating the device (which swaps width/height but keeps the same area) doesn't
                 // cause the jarring size jump a pure vh/dvh basis would
-                var areaBasis = Math.sqrt(window.innerWidth * window.innerHeight);
-                document.documentElement.style.fontSize = (0.06 * areaBasis * normScale) + 'px';
+                var screenArea = window.innerWidth * window.innerHeight;
+                var areaBasis = Math.sqrt(screenArea);
+
+                // Additionally dampens by overall screen area, so a desktop/4K monitor (much
+                // higher total resolution than a phone) doesn't end up with huge text just
+                // because it has more pixels. Calibrated so an iPhone-ish viewport (~440x950)
+                // gets a factor of 1 (no dampening), and a laptop-ish viewport (~1500x980) gets
+                // roughly 0.5.
+                var referenceArea = 440 * 950;
+                var screenAreaFactor = Math.sqrt(referenceArea / screenArea);
+
+                document.documentElement.style.fontSize = (0.04 * areaBasis * screenAreaFactor * normScale) + 'px';
                 setCookie("scaleCookie", fontScale, 365); // Update the scale cookie
             }
 
@@ -579,6 +597,40 @@
                     console.error('Error fetching show setup data:', error);
                 }
             }
+
+            // Inserts top/bottom fade cues into a scrollable element and keeps them in sync with
+            // its actual scroll position: hidden entirely if the content isn't taller than the
+            // viewport, and each one fades out smoothly as its edge comes into view.
+            function setupScrollFade(el) {
+                const topFade = document.createElement('div');
+                topFade.className = 'scroll-fade scroll-fade-top';
+                const bottomFade = document.createElement('div');
+                bottomFade.className = 'scroll-fade scroll-fade-bottom';
+                el.insertBefore(topFade, el.firstChild);
+                el.appendChild(bottomFade);
+
+                function update() {
+                    const isScrollable = el.scrollHeight > el.clientHeight + 1;
+                    const canScrollUp = el.scrollTop > 1;
+                    const canScrollDown = el.scrollTop < el.scrollHeight - el.clientHeight - 1;
+                    topFade.style.opacity = (isScrollable && canScrollUp) ? '1' : '0';
+                    bottomFade.style.opacity = (isScrollable && canScrollDown) ? '1' : '0';
+                }
+
+                el.addEventListener('scroll', update);
+                // catches size changes while already visible: window resize, content changing
+                new ResizeObserver(update).observe(el);
+                // ResizeObserver doesn't reliably fire for display:none -> visible (there's no
+                // previous box to compare against), so also watch the popup's own style
+                // attribute directly to catch it actually being opened
+                const popupEl = el.closest('.popup');
+                if (popupEl) {
+                    new MutationObserver(update).observe(popupEl, { attributes: true, attributeFilter: ['style'] });
+                }
+                update();
+            }
+
+            document.querySelectorAll('.popup-content').forEach(setupScrollFade);
 
             // ==========================================================
             // Entry point

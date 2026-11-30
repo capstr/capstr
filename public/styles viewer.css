@@ -59,7 +59,8 @@
 html {
     height: 100%;
     scrollbar-width: thin; /* Options: auto | thin | none */
-    scrollbar-color: var(--black-highlight) var(--black); /* thumb color | track color */
+    scrollbar-color: grey rgb(36, 36, 36)
+    ; /* thumb color | track color */
     /* Mobile browsers auto-boost font-size on text blocks based on viewport width,
        independent of any CSS rule — this breaks our own JS-driven scaling, so opt out */
     -webkit-text-size-adjust: 100%;
@@ -179,6 +180,40 @@ body {
 /* ==========================================================================
    Icons & emoji
    ========================================================================== */
+.custom-emoji {
+    display: inline-block;
+    background-size: 50%;
+    background-repeat: no-repeat;
+    background-position: left;
+
+    /* Hide the native emoji text visually while keeping it accessible */
+    color: transparent;
+    font-size: inherit;
+    user-select: none;
+}
+
+.emoji {
+    display: inline-block;
+    background-size: 70%;
+    background-repeat: no-repeat;
+    min-height: 50px;
+    background-position: center;
+    margin: 5px;
+   border: 2px solid #525252;
+   border-radius: 15px;
+}
+
+.dnd       { background-image: url('/icons/Do not Disturb.svg'); }
+.notext       { background-image: url('/icons/no texting.svg'); }
+.nophoto       { background-image: url('/icons/no filming.svg'); }
+.brightness       { background-image: url('/icons/Brightness Down.svg'); }
+
+#rules {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    width: 90%;
+    margin: auto;
+}
 
 /* Flexbox container for icons */
 .icon-container {
@@ -289,6 +324,27 @@ body {
     background-color: rgba(27, 27, 27, 0.83);
     width: 80%;
     border: 2px solid rgb(37, 37, 37);
+}
+
+.yes, .no {
+    display: flex;
+    align-items: center;
+    left: 10;
+    border-radius: 10px;
+    color: rgb(77, 255, 74);
+    background-color: rgba(16, 43, 0, 0.83);
+    max-width: 90%;
+    border: 2px solid rgb(0, 0, 0);
+    text-align: left;
+    vertical-align: middle;
+    padding-left: 15px;
+    font-size: 0.6rem;
+    overflow-wrap: break-word;
+}
+
+.no {
+    background-color: rgba(48, 0, 0, 0.83);
+    color: rgb(255, 41, 41);
 }
 
 .topLevel {
@@ -446,12 +502,42 @@ body {
     max-height: 75dvh;
     overflow-y: scroll;
     width: 80%;
-    max-width: 500px;
+    max-width: 1000px;
     margin-left: auto;
     margin-right: auto;
     margin-top: 15dvh;
-    font-size: 0.5rem;
+    font-size: 0.7rem;
 }
+
+/* Fade cues inserted by setupScrollFade() in index.html's script. position: sticky (not
+   absolute) so they pin to the edge of the scrolled VIEWPORT without needing a separate
+   non-scrolling wrapper — that wrapper approach is what caused the op.html overlay to
+   visually break, so this sidesteps it entirely. Negative margin stops them from adding
+   extra scroll space; JS toggles opacity based on actual scroll position. */
+.scroll-fade {
+    position: sticky;
+    left: 0;
+    right: 0;
+    height: 120px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 2;
+}
+
+.scroll-fade-top {
+    top: 0;
+    margin-bottom: -120px;
+    background: linear-gradient(to bottom, #000000d2, transparent);
+}
+
+.scroll-fade-bottom {
+    bottom: -20px; /* compensates for .popup-content's own 20px bottom padding, which sticky positioning doesn't push through on its own */
+    height: 160px;
+    margin-top: -160px;
+    background: linear-gradient(to top, #000000d2, transparent);
+}
+
 
 .popup-img {
     position: fixed;
