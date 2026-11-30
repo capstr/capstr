@@ -1,0 +1,468 @@
+/*
+ * Capstr
+ * Copyright (C) 2026 Timothy Kelly
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/* ==========================================================================
+   Fonts & custom properties
+   ========================================================================== */
+
+@font-face {
+    font-family: openDyslexic;
+    src: url(OpenDyslexic-Regular.otf);
+}
+
+@font-face {
+    font-family: comicSans;
+    src: url(comic-sans.TTF);
+}
+
+@font-face {
+    font-family: rubik;
+    src: url(fonts/Rubik-VariableFont_wght.ttf);
+    font-weight: 300 900;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: rubik;
+    src: url(fonts/Rubik-Italic-VariableFont_wght.ttf);
+    font-weight: 300 900;
+    font-style: italic;
+}
+
+:root {
+    --white: #f5f5f7;
+    --black: black;
+    --black-highlight: rgb(27, 27, 27);
+    --glow-neutral: 0 0 10px rgba(167, 167, 167, 0.5), 0 0 20px rgba(137, 137, 137, 0.3), 0 0 30px rgba(0, 242, 254, 0.1);
+}
+
+
+/* ==========================================================================
+   Base / reset / scrollbars
+   ========================================================================== */
+
+html {
+    height: 100%;
+    scrollbar-width: thin; /* Options: auto | thin | none */
+    scrollbar-color: var(--black-highlight) var(--black); /* thumb color | track color */
+    /* Mobile browsers auto-boost font-size on text blocks based on viewport width,
+       independent of any CSS rule — this breaks our own JS-driven scaling, so opt out */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    height: 100%;
+    font-family: rubik, sans-serif;
+    background-color: var(--black);
+    text-align: center;
+    color: var(--white);
+    height: 90vh;
+    touch-action: manipulation;
+    -webkit-user-select: none; /* Safari */
+    -ms-user-select: none; /* IE 10 and IE 11 */
+    user-select: none; /* Standard syntax */
+}
+
+/* WebKit scrollbar styling */
+::-webkit-scrollbar {
+    width: 20px;
+
+}
+
+::-webkit-scrollbar-track {
+    background: var(--black-highlight);
+    border-radius: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #494949;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #9e9e9e;
+}
+
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.button {
+    background-color: #3d3d3d;
+    border: 2px solid #626262;
+    color: var(--white);
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    margin: 10px 4px;
+    cursor: pointer;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.button:hover {
+    background-color: #525252;
+    border: 2px solid var(--white);
+    box-shadow: var(--glow-neutral);
+}
+
+
+/* ==========================================================================
+   Inputs & dropdowns
+   ========================================================================== */
+
+.slider {
+    -webkit-appearance: none;
+    width: 80%;
+    height: 15px;
+    background: #707070;
+    outline: none;
+    -webkit-transition: .2s;
+    transition: opacity .2s;
+    border-radius: 10px;
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    background: #474747;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.slider::-webkit-slider-thumb:hover {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 40px;
+    height: 40px;
+    background: #f2ff00;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.slider::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    background: #474747;
+    cursor: pointer;
+}
+
+#fontSizeSlider {
+    width: 100%;
+    margin: 15px 0;
+}
+
+
+/* ==========================================================================
+   Icons & emoji
+   ========================================================================== */
+
+/* Flexbox container for icons */
+.icon-container {
+    position: fixed;
+    padding-bottom: min(2vh, 5px);
+    padding-top: min(4vh, 10px);
+    bottom: 0;
+    left: 0;
+    display: flex;
+    background-color: #191919c8;
+    width: 100%;
+    justify-content: center;
+    align-items: center; /* Ensure icons are centered vertically */
+    transform: translateZ(0); /* Force hardware acceleration */
+}
+
+/* Icon styling */
+.icon {
+    height: 90%;
+    justify-content: center;
+    align-items: center;
+    margin: 0 10px; /* Add margin to separate icons */
+    aspect-ratio: 1 / 1;
+    width: min(15vw, 80px);
+    font-size: 24px;
+    color: var(--white);
+    cursor: pointer;
+}
+
+.invisible {
+    opacity: 0%;
+}
+
+.invisible:hover {
+    opacity: 100%;
+}
+
+/* Ensure consistent icon size and padding */
+.icon img {
+    height: 100%;
+    max-height: 100%;
+    border: 2px solid #525252;
+    border-radius: 10px;
+}
+
+
+/* ==========================================================================
+   Typography
+   ========================================================================== */
+
+/* setSize() scales the root <html> font-size; everything here uses rem so the
+   whole page scales together from that one point, not per-element vh values */
+
+.text-caption {
+    color: var(--white);
+    font-size: 1.2rem;
+    margin-top: 20px;
+}
+
+.text-character {
+    color: var(--white);
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+    margin-bottom: 0px !important;
+    opacity: 80%;
+    font-size: 1rem;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.popup-title {
+    color: yellow;
+}
+
+
+#defaultFont {
+    font-family: rubik, sans-serif;
+}
+
+#tnrFont {
+    font-family: 'Times New Roman', serif;
+}
+
+#csFont {
+    font-family: 'comicSans', sans-serif;
+}
+
+#odFont {
+    font-family: 'openDyslexic', sans-serif;
+}
+
+.settingsButton {
+    cursor: pointer;
+    padding: 10px;
+    margin: 5px auto;
+    border-radius: 10px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.83);
+    width: 60%;
+    border: 2px solid rgb(37, 37, 37);
+}
+
+.settingsBox {
+    cursor: pointer;
+    margin: 20px auto;
+    border-radius: 10px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(27, 27, 27, 0.83);
+    width: 80%;
+    border: 2px solid rgb(37, 37, 37);
+}
+
+.topLevel {
+
+        margin: 20px auto;
+        width: 80%;
+        background-color: rgba(27, 27, 27, 0.83);
+
+}
+
+.collapsible {
+
+        margin: auto auto;
+        width: 99%;
+        background-color: rgba(27, 27, 27, 0.83);
+
+}
+
+/* When langOptions is hidden, #showLangs should fill #langdiv exactly rather than
+   sitting inside it with margin/width gaps meant for when the list is expanded */
+#langdiv #showLangs {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box; /* so the 100% width includes #showLangs's own padding, not just its content */
+}
+
+#fontDiv #showFonts {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.settingsOption:hover {
+    background-color: #2b2b2bd2;
+}
+
+/* Active/selected state for both settingsButton (toggles) and settingsOption (language picks) */
+.settingsButton.on,
+.settingsOption.on {
+    border: 2px solid rgb(0, 255, 21);
+    background-color: #0b2a0cd2;
+}
+
+.settingsButton:hover {
+    filter: brightness(200%);
+}
+
+#langOptions {
+
+    display: none;
+
+}
+
+
+/* ==========================================================================
+   Page layout / containers
+   ========================================================================== */
+
+.titlebar {
+    height: 30px;
+    background: rgb(0, 0, 0);
+    color: var(--white);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    app-region: drag;
+}
+
+#logo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding-top: 10px;
+    padding-left: 10px;
+    z-index: 1000;
+    text-align: right;
+    opacity: 50%;
+}
+
+#settingsIcon {
+    position: fixed;
+    top: 0;
+    right: 0;
+    padding-top: 10px;
+    padding-left: 10px;
+    z-index: 1000;
+    text-align: right;
+    height: 40px;
+    filter: brightness(50%);
+}
+
+#connectionIndicator {
+    position: fixed;
+    top: 0;
+    padding-top: 10px;
+    padding-right: 10px;
+    z-index: 1000;
+    text-align: right;
+}
+
+.caption-container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.d1 {
+    width: 90%;
+    overflow-wrap: break-word;
+}
+
+
+/* ==========================================================================
+   Captions / line list
+   ========================================================================== */
+
+#ghostdiv {
+    opacity: 50%;
+}
+
+#ghost {
+    color: rgb(96, 96, 96);
+    font-size: 0.8rem;
+}
+
+#ghost2 {
+    color: #3c3c3c;
+    font-size: 0.6rem;
+    opacity: 50%;
+}
+
+
+/* ==========================================================================
+   Popups & overlays
+   ========================================================================== */
+
+.popup {
+    position: fixed;
+    z-index: 1; /* Sit on top */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow:hidden;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.popup-content {
+    background-color: #000000d2;
+    padding: 20px;
+    padding-top: 0px;
+    border: 3px solid yellow;
+    border-radius: 15px;
+    max-height: 75dvh;
+    overflow-y: scroll;
+    width: 80%;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 15dvh;
+    font-size: 0.5rem;
+}
+
+.popup-img {
+    position: fixed;
+    z-index: -1; /* Sit below */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.65);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}

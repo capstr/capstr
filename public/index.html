@@ -23,14 +23,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css"> <!-- Link to external CSS file -->
+    <link rel="stylesheet" href="styles viewer.css"> <!-- Link to external CSS file -->
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <title>Capstr</title> <!-- Page title -->
-    <style>
-        h3 {
-            color: white;
-        }
-    </style>
 </head>
 
 <body>
@@ -46,12 +41,12 @@
         </div>
         <div class="d1" id="capdiv">
             <div id="ghostdiv" style="display: none; width: 100%">
-                <h3 id="ghost2"></h3>
-                <h3 id="ghost"></h3>
+                <div id="ghost2"></div>
+                <div id="ghost"></div>
             </div>
             <div>
-                <h2 id="h2"></h2> <!-- Introduction message -->
-                <h1 id="h1"></h1>
+                <div id="character" class="text-character"></div> <!-- Introduction message -->
+                <div id="caption" class="text-caption"></div>
                 <!-- Instructions for users -->
             </div>
 
@@ -74,8 +69,11 @@
     <!-- Settings Popup -->
     <div id="settingsPopup" class="popup" style="display:none;">
         <div class="popup-content">
+            <h3 class="popup-title">
+                    Settings
+                </h3>
             <div id="langdiv" class="settingsBox">
-                <div id="showLangs" class="settingsButton topLevel collapsible"><h3 id="langLabel">Language:</h3></div>
+                <div id="showLangs" class="settingsButton topLevel collapsible"><span id="langLabel">Language:</span></div>
                 <div class="langOptions" id="langOptions"></div>
             </div>
             <!--             <h3>Use Color Coding</h3>
@@ -91,7 +89,7 @@
                 <span class="slider-switch"></span>
             </label> -->
             <div id="fontDiv" class="settingsBox collapsed">
-                <div id="showFonts" class="settingsButton topLevel collapsible"><h3 id="fontLabel">Font:</h3></div>
+                <div id="showFonts" class="settingsButton topLevel collapsible"><span id="fontLabel">Font:</span></div>
                 <div id="fontOptions" style="display:none">
                     <div class="settingsButton" id="defaultFont">Default (Sans Serif)</div>
                     <div class="settingsButton" id="tnrFont">Times New Roman</div>
@@ -101,10 +99,9 @@
             </div>
 
             <div id="scale">
-                <h3>Font Size</h3>
+                <div>Font Size: <span id="fontSizeValue">100%</span></div>
                 <div><input type="range" class="slider" id="fontSizeSlider" min="50" max="200" value="100"></div>
                 <!-- Adjust min, max, value as needed -->
-                <h1 id="fontSizeValue">100%</h1>
             </div>
         </div>
     </div>
@@ -112,8 +109,8 @@
     <div id="instructionPopup" class="popup" style="display:block;">
         <div class="popup-content">
             <div>
-                <h3>
-                    <font color="yellow">Welcome to <span id="venuename">Capstr</span>!</font>
+                <h3 class="popup-title">
+                    Welcome to <span id="venuename">Capstr</span>!
                 </h3>
                 <p><b>Please respect your fellow audience members by:</b></p>
                 <p>✅ Putting your phone on silent and/or Do Not Disturb mode</p>
@@ -175,8 +172,11 @@
             let venue = "capstr";
             let showname = "this show";
             let currentCaption = "";
+            let currentChar = "";
             let prevCaption = "";
             let prevprevCaption = "";
+            let prevChar = "";
+            let prevprevChar = "";
             let currentColor = "white";
             let prevColor = "white";
             let prevprevColor = "white";
@@ -187,8 +187,8 @@
             var holding = false;
             let settingsOpen = false;
 
-            const captionObj = document.getElementById("h1");
-            const characterObj = document.getElementById("h2");
+            const captionObj = document.getElementById("caption");
+            const characterObj = document.getElementById("character");
             const ghostObj = document.getElementById("ghost");
             const ghostObj2 = document.getElementById("ghost2");
             const indicator = document.getElementById('connectionIndicator');
@@ -212,7 +212,7 @@
 
             if (mode == 'opmonitor') {
 
-                opSize = 4;
+                opSize = 1;
                 settingsIcon.style.display = 'none';
             }
 
@@ -259,12 +259,12 @@
             // ---- Appearance: color/ghost overrides, font size, font & language choice ----
 
             function cycleWelcomeTexts() {
-                document.getElementById("h2").innerText = `Welcome to ${venue}`;
-                document.getElementById("h1").innerText = `The performance of ${showname} will begin shortly.`;
+                document.getElementById("character").innerText = `Welcome to ${venue}`;
+                document.getElementById("caption").innerText = `The performance of ${showname} will begin shortly.`;
                 if (!disableColor) {
-                    document.getElementById("h2").style.color = 'yellow';
+                    document.getElementById("character").style.color = 'yellow';
                 } else {
-                    document.getElementById("h2").style.color = 'white';
+                    document.getElementById("character").style.color = 'white';
                 }
 
             }
@@ -316,14 +316,16 @@
             }
 
             // Function to set size based on font scale
+            // Scales the root <html> font-size; every text element on the page is sized in
+            // rem in styles-viewer.css, so this one assignment scales all of them together
+            // instead of setting font-size on each element individually
             function setSize() {
                 var normScale = (fontScale / 100) * sizeAdapt * opSize;
-                console.log(sizeAdapt)
-                var newSize = 3.5 * normScale; // Calculating new size for h1 element
-                var h2newSize = 3 * normScale; // Calculating new size for h2 element
-                captionObj.style.fontSize = newSize + 'vh';
-                characterObj.style.fontSize = h2newSize + 'vh';
-                document.getElementById("fontSizeValue").style.fontSize = newSize + 'vh';
+                // sqrt(width * height) scales with viewport AREA rather than just height, so
+                // rotating the device (which swaps width/height but keeps the same area) doesn't
+                // cause the jarring size jump a pure vh/dvh basis would
+                var areaBasis = Math.sqrt(window.innerWidth * window.innerHeight);
+                document.documentElement.style.fontSize = (0.06 * areaBasis * normScale) + 'px';
                 setCookie("scaleCookie", fontScale, 365); // Update the scale cookie
             }
 
@@ -345,18 +347,23 @@
                 console.log("click");
                 document.body.style.fontFamily = fontName;
                 if (fontName == 'OpenDyslexic') {
-                    document.getElementById('h1').style.lineHeight = '120%';
+                    document.getElementById('caption').style.lineHeight = '120%';
                     sizeAdapt = 0.85;
                     setSize();
                     console.log(fontName)
                 }
                 else if (fontName == 'comicSans') {
-                    document.getElementById('h1').style.lineHeight = '120%';
-                    sizeAdapt = 0.9;
+                    document.getElementById('caption').style.lineHeight = '120%';
+                    sizeAdapt = 1;
+                    setSize();
+                    console.log(fontName)
+                } else if (fontName == 'Times New Roman') {
+                    document.getElementById('caption').style.lineHeight = '100%';
+                    sizeAdapt = 1.1;
                     setSize();
                     console.log(fontName)
                 } else {
-                    document.getElementById('h1').style.lineHeight = '';
+                    document.getElementById('caption').style.lineHeight = '';
                     sizeAdapt = 1;
                     setSize();
                     console.log(fontName)
@@ -451,8 +458,10 @@
                     unHold();
                     fetchShowSetup();
                     prevprevCaption = prevCaption;
+                    prevprevChar = prevChar;
                     prevprevColor = prevColor;
                     prevCaption = currentCaption;
+                    prevChar = currentChar;
                     prevColor = currentColor;
                     var fontStyle = text.italics ? "italic" : "normal";
                     var fontWeight = text.bold ? "bold" : "normal";
@@ -468,9 +477,10 @@
                     document.getElementById('imgPopup').style.backgroundImage = `url('imgs/${imgURL}.jpg')`;
                     let appendedLine = brLeft + noteChar + currentLangCaption + noteChar + brRight;
                     currentCaption = currentLangCaption;
+                    currentChar = text.character;
                     //currentCaption = text.character + ": "+ currentLangCaption;
                     captionObj.innerHTML = appendedLine;
-                    characterObj.innerHTML = text.character;
+                    characterObj.innerHTML = currentChar;
                 }
 
                 if (isImg == true) {
@@ -491,8 +501,8 @@
                 captionObj.style.fontVariantCaps = smallCaps;
                 captionObj.style.textDecoration = underline;
 
-                ghostObj.innerText = prevCaption;
-                ghostObj2.innerText = prevprevCaption;
+                ghostObj.innerText = prevChar + ": " + prevCaption;
+                ghostObj2.innerText = prevprevChar + ": " + prevprevCaption;
             }
 
 
@@ -580,6 +590,11 @@
             captionObj.innerHTML = `This production of ${showname} will begin shortly `;
             characterObj.innerHTML = `Welcome to ${venue}`;
 
+            // setSize()'s area basis is computed from the current window size, not a live CSS
+            // unit, so it needs recomputing whenever the viewport dimensions actually change
+            window.addEventListener('resize', setSize);
+            window.addEventListener('orientationchange', setSize);
+
             // Event listener setup for color theme switch
             document.getElementById("defaultFont").addEventListener("click", function () {
                 changeFont('')
@@ -628,7 +643,7 @@
             });
 
             // Handling undefined captions as connection lost
-            if (document.getElementById("h1").innerHTML === "undefined" && document.getElementById("h2").innerHTML === "undefined") {
+            if (document.getElementById("caption").innerHTML === "undefined" && document.getElementById("character").innerHTML === "undefined") {
                 captionObj.innerHTML = "Connection lost";
                 characterObj.innerHTML = "Please refresh";
             }
