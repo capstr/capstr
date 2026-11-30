@@ -35,7 +35,7 @@
 
 <body>
     <!-- Caption display container -->
-<div id="titlebar" class="titlebar" style="display: none; height: 25pt; transform: translateY(-10px);"> </div>
+    <div id="titlebar" class="titlebar" style="display: none; height: 25pt; transform: translateY(-10px);"> </div>
     <div class="caption-container" id="fsContainer">
         <div id="connectionIndicator"></div>
         <div id="logo">
@@ -56,7 +56,7 @@
             </div>
 
         </div>
-    </div>
+    
 
     <!-- Font Selection Popup -->
     <!--     <div id="fontPopup" class="popup" style="display:none;">
@@ -74,30 +74,38 @@
     <!-- Settings Popup -->
     <div id="settingsPopup" class="popup" style="display:none;">
         <div class="popup-content">
-            <div id="langdiv">
-                <h3>Language</h3>
-                <p class="option"><select id="languageselect" class="line-type-box">
-                    </select></p>
+            <div id="langdiv" class="settingsBox">
+                <div id="showLangs" class="settingsButton topLevel collapsible"><h3 id="langLabel">Language:</h3></div>
+                <div class="langOptions" id="langOptions"></div>
             </div>
-            <h3>Use Color Coding</h3>
+            <!--             <h3>Use Color Coding</h3>
             <label class="switch">
                 <input type="checkbox" id="colorCheckbox">
                 <span class="slider-switch"></span>
-            </label>
-            <h3>Show Previous 2 Captions</h3>
+            </label> -->
+            <div class="settingsButton topLevel" id="colorCheckbox">Use Character Colors: Off</div>
+            <div class="settingsButton topLevel" id="ghostCheckbox">Show Previous 2 Captions: On</div>
+            <!--             <h3>Show Previous 2 Captions</h3>
             <label class="switch">
                 <input type="checkbox" id="ghostCheckbox">
                 <span class="slider-switch"></span>
-            </label>
-            <h3>Choose font</h3>
-            <div class="font-option" id="defaultFont">Default (Sans Serif)</div>
-            <div class="font-option" id="tnrFont">Times New Roman</div>
-            <div class="font-option" id="csFont">Comic Sans</div>
-            <div class="font-option" id="odFont">Open Dyslexic</div>
-            <h3>Font Size</h3>
-            <div><input type="range" class="slider" id="fontSizeSlider" min="50" max="150" value="100"></div>
-            <!-- Adjust min, max, value as needed -->
-            <h1 id="fontSizeValue">100%</h1>
+            </label> -->
+            <div id="fontDiv" class="settingsBox collapsed">
+                <div id="showFonts" class="settingsButton topLevel collapsible"><h3 id="fontLabel">Font:</h3></div>
+                <div id="fontOptions" style="display:none">
+                    <div class="settingsButton" id="defaultFont">Default (Sans Serif)</div>
+                    <div class="settingsButton" id="tnrFont">Times New Roman</div>
+                    <div class="settingsButton" id="csFont">Comic Sans</div>
+                    <div class="settingsButton" id="odFont">Open Dyslexic</div>
+                </div>
+            </div>
+
+            <div id="scale">
+                <h3>Font Size</h3>
+                <div><input type="range" class="slider" id="fontSizeSlider" min="50" max="200" value="100"></div>
+                <!-- Adjust min, max, value as needed -->
+                <h1 id="fontSizeValue">100%</h1>
+            </div>
         </div>
     </div>
 
@@ -124,7 +132,7 @@
         <div class="popup-img">
         </div>
     </div>
-
+</div>
 
     <!-- JavaScript for client interaction -->
     <script>
@@ -198,7 +206,7 @@
 
                 logo.style.display = 'none';
                 instructions.style.display = 'none';
-                
+
                 // popups are already display:none by default, so nothing to do here
             }
 
@@ -323,7 +331,13 @@
                 console.log("setting color")
                 document.getElementById("capdiv").style.filter = disableColor ? 'grayscale(100%) brightness(500%)' : 'grayscale(0%)  brightness(100%)';
                 setCookie("colorCookie", disableColor, 365); // Update the scale cookie
+                setToggleButtonText(document.getElementById('colorCheckbox'), 'Use Character Colors', !disableColor);
+            }
 
+            // Updates a settings toggle button's highlight and its trailing ": On"/": Off" text
+            function setToggleButtonText(button, label, isOn) {
+                button.classList.toggle('on', isOn);
+                button.textContent = `${label}: ${isOn ? 'On' : 'Off'}`;
             }
 
             function changeFont(fontName) {
@@ -351,6 +365,7 @@
                 setCookie("fontCookie", currentFont, 365); // Update the scale cookie
             }
             function setGhost() {
+                setToggleButtonText(document.getElementById('ghostCheckbox'), 'Show Previous 2 Captions', enableGhost);
                 {
                     if (mode !== 'index') {
                         ghostdiv.style.display = "none"
@@ -361,36 +376,38 @@
                 }
             }
 
+            // Marks the .settingsButton matching currentFont as .on, clearing it from the rest,
+            // and keeps the "Font: {name}" label in sync — mirrors updateLangHighlight()
             function updatefontlist() {
-                if (currentFont == '') {
-                    document.getElementById("defaultFont").style.color = 'yellow';
-                    document.getElementById("tnrFont").style.color = 'white';
-                    document.getElementById("csFont").style.color = 'white';
-                    document.getElementById("odFont").style.color = 'white';
-                } else if (currentFont == 'Times New Roman') {
-                    document.getElementById("defaultFont").style.color = 'white';
-                    document.getElementById("tnrFont").style.color = 'yellow';
-                    document.getElementById("csFont").style.color = 'white';
-                    document.getElementById("odFont").style.color = 'white';
-                } else if (currentFont == 'comicSans') {
-                    document.getElementById("defaultFont").style.color = 'white';
-                    document.getElementById("tnrFont").style.color = 'white';
-                    document.getElementById("csFont").style.color = 'yellow';
-                    document.getElementById("odFont").style.color = 'white';
-                } else if (currentFont == 'OpenDyslexic') {
-                    document.getElementById("defaultFont").style.color = 'white';
-                    document.getElementById("tnrFont").style.color = 'white';
-                    document.getElementById("csFont").style.color = 'white';
-                    document.getElementById("odFont").style.color = 'yellow';
-                }
+                const fontIds = { '': 'defaultFont', 'Times New Roman': 'tnrFont', 'comicSans': 'csFont', 'OpenDyslexic': 'odFont' };
+                const activeId = fontIds[currentFont];
+                document.querySelectorAll('#fontOptions .settingsButton').forEach((button) => {
+                    const isActive = button.id === activeId;
+                    button.classList.toggle('on', isActive);
+                    if (isActive) {
+                        document.getElementById('fontLabel').innerText = "Font: " + button.innerText;
+                    }
+                });
             }
 
-            function changeLang(lang) {
-
-                const select = document.getElementById('languageselect');
-                langSelect = select.selectedIndex; // dropdown now lists primary too, so index lines up directly with text.line
-                setCookie("langCookie", select.value, 365); // store the language NAME, not the index, so it still makes sense on a different show
+            function changeLang(index, languageName) {
+                langSelect = index; // dropdown now lists primary too, so index lines up directly with text.line
+                updateLangHighlight();
+                setCookie("langCookie", languageName, 365); // store the language NAME, not the index, so it still makes sense on a different show
                 console.log("languagechanged: " + langSelect);
+            }
+
+            // Marks the .settingsOption button matching langSelect as .on, clearing it from the rest,
+            // and keeps the "Language: {name}" label in sync — called both on a click (changeLang)
+            // and once on initial load once fetchShowSetup() resolves langSelect from the cookie
+            function updateLangHighlight() {
+                const buttons = document.querySelectorAll('.langOptions .settingsButton');
+                buttons.forEach((button, index) => {
+                    button.classList.toggle('on', index === langSelect);
+                });
+                if (buttons[langSelect]) {
+                    document.getElementById("langLabel").innerText = "Language: " + buttons[langSelect].innerText;
+                }
             }
 
             // ---- Caption rendering / hold state ----
@@ -524,13 +541,14 @@
 
                     let languages = data.languages; // all languages, primary included, in the same order as text.line
 
-                    const langSelector = document.getElementById('languageselect');
-                    langSelector.innerHTML = ''; // avoid piling up duplicate options on every caption update
-                    languages.forEach((language) => {
-                        const option = document.createElement('option');
-                        option.value = language;
+                    const langOptionsDiv = document.querySelector('.langOptions');
+                    langOptionsDiv.innerHTML = ''; // avoid piling up duplicate buttons on every caption update
+                    languages.forEach((language, index) => {
+                        const option = document.createElement('div');
+                        option.className = 'settingsButton';
                         option.textContent = language;
-                        langSelector.appendChild(option);
+                        option.addEventListener('click', () => changeLang(index, language));
+                        langOptionsDiv.appendChild(option);
                     });
                     // resolve the saved language name to an index now that the real list is known;
                     // only do this once, on initial load, so it doesn't override a live manual choice
@@ -541,9 +559,9 @@
                         savedLangCookie = undefined;
                     }
 
-                    // rebuilding the options above resets the visible selection to index 0;
-                    // restore it to whatever language is actually active (langSelect)
-                    langSelector.selectedIndex = langSelect;
+                    // rebuilding the buttons above loses any .on class; restore it to whatever
+                    // language is actually active (langSelect)
+                    updateLangHighlight();
                     setCookie("langCookie", languages[langSelect], 365);
 
                     // You can now use these variables to update your UI or perform other actions
@@ -574,10 +592,6 @@
             });
             document.getElementById("csFont").addEventListener("click", function () {
                 changeFont('comicSans')
-            });
-
-            document.getElementById("languageselect").addEventListener('change', () => {
-                changeLang();
             });
 
 
@@ -634,18 +648,43 @@
                 if (fontScale === undefined) {
                 } else { document.getElementById('fontSizeValue').innerText = fontScale + '%'; }
                 document.getElementById('fontSizeSlider').value = fontScale;
-                document.getElementById('colorCheckbox').checked = !disableColor;
-                document.getElementById('ghostCheckbox').checked = enableGhost;
                 updatefontlist();
             };
 
-            document.getElementById('colorCheckbox').onchange = function () {
-                disableColor = !this.checked;
+            document.getElementById('showLangs').onclick = function () {
+
+                const langOptions = document.getElementById('langOptions');
+
+                if (langOptions.style.display == "block") {
+                    langOptions.style.display = "none"
+                    document.getElementById('langdiv').classList.add('collapsed');
+                } else {
+                    langOptions.style.display = "block"
+                    document.getElementById('langdiv').classList.remove('collapsed');
+                }
+            };
+
+            document.getElementById('showFonts').onclick = function () {
+
+                const fontOptions = document.getElementById('fontOptions');
+
+                if (fontOptions.style.display == "block") {
+                    fontOptions.style.display = "none"
+                    document.getElementById('fontDiv').classList.add('collapsed');
+                } else {
+                    fontOptions.style.display = "block"
+                    document.getElementById('fontDiv').classList.remove('collapsed');
+                }
+            };
+
+
+            document.getElementById('colorCheckbox').onclick = function () {
+                disableColor = !disableColor;
                 setColor();
             };
 
-            document.getElementById('ghostCheckbox').onchange = function () {
-                enableGhost = this.checked;
+            document.getElementById('ghostCheckbox').onclick = function () {
+                enableGhost = !enableGhost;
                 setGhost();
             };
 
@@ -723,6 +762,7 @@
                             popups[i].style.display = 'none';
                         }
                     }
+                    settingsOpen = false;
                 }
             });
 

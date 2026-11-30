@@ -91,10 +91,14 @@ body {
 /* WebKit scrollbar styling */
 ::-webkit-scrollbar {
     width: 20px;
+    
 }
 
 ::-webkit-scrollbar-track {
     background: var(--black-highlight);
+    border-radius: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -339,27 +343,39 @@ input[type=text]:focus {
 
 .slider {
     -webkit-appearance: none;
-    width: 100%;
-    height: 25px;
+    width: 80%;
+    height: 15px;
     background: #707070;
     outline: none;
     -webkit-transition: .2s;
     transition: opacity .2s;
+    border-radius: 10px;
 }
 
 .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    background: #474747;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.slider::-webkit-slider-thumb:hover {
     -webkit-appearance: none;
     appearance: none;
     width: 40px;
     height: 40px;
     background: #f2ff00;
     cursor: pointer;
+    border-radius: 50%;
 }
 
 .slider::-moz-range-thumb {
-    width: 40px;
-    height: 40px;
-    background: #f2ff00;
+    width: 30px;
+    height: 30px;
+    background: #474747;
     cursor: pointer;
 }
 
@@ -479,6 +495,7 @@ h3 {
     font-size: 2.4vh;
 }
 
+
 #defaultFont {
     font-family: rubik, sans-serif;
 }
@@ -495,17 +512,78 @@ h3 {
     font-family: 'openDyslexic', sans-serif;
 }
 
-.font-option, .lang-option {
+.settingsButton {
     cursor: pointer;
     padding: 10px;
-    margin: 5px 0;
+    margin: 5px auto;
     border-radius: 10px;
-    font-family: 'Open Sans', sans-serif;
-    background-color: rgba(27, 27, 27, 0.83);
+    color: rgb(255, 255, 255);
+    font-size: 2.4vh;
+    background-color: rgba(0, 0, 0, 0.83);
+    width: 60%;
+    border: 2px solid rgb(37, 37, 37);
 }
 
-.font-option:hover, .lang-option:hover {
+.settingsBox {
+    cursor: pointer;
+    margin: 20px auto;
+    border-radius: 10px;
+    color: rgb(255, 255, 255);
+    font-size: 2.4vh;
+    background-color: rgba(27, 27, 27, 0.83);
+    width: 80%;
+    border: 2px solid rgb(37, 37, 37);
+}
+
+.topLevel {
+
+        margin: 20px auto;
+        width: 80%;
+        background-color: rgba(27, 27, 27, 0.83);
+
+}
+
+.collapsible {
+
+        margin: auto auto;
+        width: 99%;
+        background-color: rgba(27, 27, 27, 0.83);
+
+}
+
+/* When langOptions is hidden, #showLangs should fill #langdiv exactly rather than
+   sitting inside it with margin/width gaps meant for when the list is expanded */
+#langdiv #showLangs {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box; /* so the 100% width includes #showLangs's own padding, not just its content */
+}
+
+#fontDiv #showFonts {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.settingsOption:hover {
     background-color: #2b2b2bd2;
+}
+
+/* Active/selected state for both settingsButton (toggles) and settingsOption (language picks) */
+.settingsButton.on,
+.settingsOption.on {
+    border: 2px solid rgb(0, 255, 21);
+    background-color: #0b2a0cd2;
+}
+
+.settingsButton:hover {
+    filter: brightness(200%);
+}
+
+#langOptions {
+
+    display: none;
+    
 }
 
 
@@ -825,24 +903,27 @@ td {
 .popup {
     position: fixed;
     z-index: 1; /* Sit on top */
-    left: 0;
     top: 0;
+    left: 0;
     width: 100%;
     height: 100dvh;
-    overflow: auto;
+    overflow:hidden;
     background-color: rgba(0, 0, 0, 0.4);
 }
 
 .popup-content {
     background-color: #000000d2;
-    margin: 12dvh auto; /* 15% from the top and centered */
     padding: 20px;
     padding-top: 0px;
     border: 3px solid yellow;
     border-radius: 15px;
-    width: 80%;
     max-height: 75dvh;
     overflow-y: scroll;
+    width: 80%;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 15dvh;
 }
 
 .popup-img {
@@ -881,7 +962,7 @@ td {
  height: 0;
 }
 
-.slider-switch {
+/* .slider-switch {
  position: absolute;
  cursor: pointer;
  top: 0;
@@ -903,7 +984,7 @@ td {
  bottom: 0.2em;
  background-color: #aeaaae;
  transition: .4s;
-}
+} */
 
 input:checked + .slider-switch::before {
  background-color: var(--primary);
