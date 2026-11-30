@@ -32,6 +32,13 @@ const oscLines = 3;
 
 function assemble(currentCaptionObject, holding, liveInput) {
     // Implementation for assembling packet data
+
+    let color = currentCaptionObject.color;
+
+    if (holding == true) {
+        color = "white"
+    }
+
     let packetData = {}
     if (liveInput !== undefined && liveInput !== null) {
         packetData = {
@@ -53,7 +60,7 @@ function assemble(currentCaptionObject, holding, liveInput) {
             holding: holding,
             character: currentCaptionObject.character,
             line: currentCaptionObject.line,
-            color: currentCaptionObject.color,
+            color: color,
             underline: currentCaptionObject.format.underline,
             bold: currentCaptionObject.format.bold,
             brackets: currentCaptionObject.format.brackets,

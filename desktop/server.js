@@ -273,6 +273,7 @@ appServer.post('/send-packet', async (req, res) => {
     currentCaptionObject = setCurrentCaptionObject(currentIndex);
     const liveInput = null;
     const packet = assemble(currentCaptionObject, holding, liveInput);
+
     sendPacketToLocalClients(packet);
 
 
