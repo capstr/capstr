@@ -1,6 +1,6 @@
 services:
 - type: web
-  name: capstr-web
+  name: capstr
   runtime: node
   repo: https://github.com/capstr/capstr
   plan: free
