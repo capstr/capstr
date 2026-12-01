@@ -15,5 +15,5 @@
     "start": "node webserver.js"
   },
   "author": "Timothy Kelly & Peter Leibold",
-  "license": "Creative Commons - Attrubution-NonCommercial-ShareAlike 4.0 International"
+  "license": "GNU GPLv3"
 }
