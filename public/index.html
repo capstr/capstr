@@ -93,9 +93,9 @@
                     <div id="showFonts" class="settingsButton topLevel collapsible"><span id="fontLabel">Font:</span>
                     </div>
                     <div id="fontOptions" style="display:none">
-                        <div class="settingsButton" id="defaultFont">Default (Sans Serif)</div>
-                        <div class="settingsButton" id="tnrFont">Times New Roman</div>
-                        <div class="settingsButton" id="csFont">Comic Sans</div>
+                        <div class="settingsButton" id="defaultFont">Rubik</div>
+                        <div class="settingsButton" id="tnrFont">Tinos</div>
+                        <div class="settingsButton" id="csFont">Comic Neue</div>
                         <div class="settingsButton" id="odFont">Open Dyslexic</div>
                     </div>
                 </div>
@@ -370,12 +370,12 @@
                     setSize();
                     console.log(fontName)
                 }
-                else if (fontName == 'comicSans') {
+                else if (fontName == 'comicNeue') {
                     document.getElementById('caption').style.lineHeight = '120%';
                     sizeAdapt = 1;
                     setSize();
                     console.log(fontName)
-                } else if (fontName == 'Times New Roman') {
+                } else if (fontName == 'tinos') {
                     document.getElementById('caption').style.lineHeight = '100%';
                     sizeAdapt = 1.1;
                     setSize();
@@ -404,7 +404,7 @@
             // Marks the .settingsButton matching currentFont as .on, clearing it from the rest,
             // and keeps the "Font: {name}" label in sync — mirrors updateLangHighlight()
             function updatefontlist() {
-                const fontIds = { '': 'defaultFont', 'Times New Roman': 'tnrFont', 'comicSans': 'csFont', 'OpenDyslexic': 'odFont' };
+                const fontIds = { '': 'defaultFont', 'tinos': 'tnrFont', 'comicNeue': 'csFont', 'OpenDyslexic': 'odFont' };
                 const activeId = fontIds[currentFont];
                 document.querySelectorAll('#fontOptions .settingsButton').forEach((button) => {
                     const isActive = button.id === activeId;
@@ -652,13 +652,13 @@
                 changeFont('')
             });
             document.getElementById("tnrFont").addEventListener("click", function () {
-                changeFont('Times New Roman')
+                changeFont('tinos')
             });
             document.getElementById("odFont").addEventListener("click", function () {
                 changeFont('OpenDyslexic')
             });
             document.getElementById("csFont").addEventListener("click", function () {
-                changeFont('comicSans')
+                changeFont('comicNeue')
             });
 
 
@@ -772,6 +772,15 @@
                 fontScale = this.value;
                 setSize();
                 document.getElementById('fontSizeValue').innerText = fontScale + '%';
+
+                // Growing the root font-size grows everything above the slider in the
+                // popup too, pushing it down the screen mid-drag. The slider sits last in
+                // the popup, so just pin the scroll to the bottom while dragging to keep
+                // it in place instead of tracking the exact movement.
+                const popupContent = this.closest('.popup-content');
+                if (popupContent) {
+                    popupContent.scrollTop = popupContent.scrollHeight;
+                }
             };
 
             document.getElementById('connectionIndicator').onclick = function () {

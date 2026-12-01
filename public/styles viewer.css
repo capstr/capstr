@@ -22,12 +22,86 @@
 
 @font-face {
     font-family: openDyslexic;
-    src: url(OpenDyslexic-Regular.otf);
+    src: url(fonts/OpenDyslexic-Regular.otf);
+    font-weight: normal;
+    font-style: normal;
 }
 
 @font-face {
-    font-family: comicSans;
-    src: url(comic-sans.TTF);
+    font-family: openDyslexic;
+    src: url(fonts/OpenDyslexic-Bold.otf);
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: openDyslexic;
+    src: url(fonts/OpenDyslexic-Italic.otf);
+    font-weight: normal;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: openDyslexic;
+    src: url(fonts/OpenDyslexic-BoldItalic.otf);
+    font-weight: bold;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: comicNeue;
+    src: url(fonts/ComicNeue-Regular.ttf);
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: comicNeue;
+    src: url(fonts/ComicNeue-Bold.ttf);
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: comicNeue;
+    src: url(fonts/ComicNeue-Italic.ttf);
+    font-weight: normal;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: comicNeue;
+    src: url(fonts/ComicNeue-BoldItalic.ttf);
+    font-weight: bold;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: tinos;
+    src: url(fonts/Tinos-Regular.ttf);
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: tinos;
+    src: url(fonts/Tinos-Bold.ttf);
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: tinos;
+    src: url(fonts/Tinos-Italic.ttf);
+    font-weight: normal;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: tinos;
+    src: url(fonts/Tinos-BoldItalic.ttf);
+    font-weight: bold;
+    font-style: italic;
 }
 
 @font-face {
@@ -294,11 +368,11 @@ body {
 }
 
 #tnrFont {
-    font-family: 'Times New Roman', serif;
+    font-family: 'tinos', serif;
 }
 
 #csFont {
-    font-family: 'comicSans', sans-serif;
+    font-family: 'comicNeue', sans-serif;
 }
 
 #odFont {
