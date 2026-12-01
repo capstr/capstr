@@ -2,7 +2,7 @@ services:
 - type: web
   name: capstr-web
   runtime: node
-  repo: https://github.com/therealjimjelly/capstr
+  repo: https://github.com/capstr/capstr
   plan: free
   envVars:
   - key: SECRET_KEY
