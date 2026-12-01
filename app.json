@@ -1,7 +1,7 @@
 {
   "name": "Capstr",
   "description": "A free captioning solution for live theatre",
-  "repository": "https://github.com/therealjimjelly/capstr",
+  "repository": "https://github.com/capstr/capstr",
   "logo": "https://node-js-sample-1234567890ab.herokuapp.com/node.png",
   "keywords": [
     "node",

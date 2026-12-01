@@ -202,7 +202,7 @@ To set this up, you will need to set a secret key called "SECRET_KEY" in your en
 
 Choose or generate a secure, random string as your secret key, and note it securely for safe keeping.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fcapstr%2Fcapstr)
 [![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://www.heroku.com/deploy?template=https://github.com/capstr/capstr)
 
 
