@@ -44,6 +44,7 @@ function assemble(currentCaptionObject, holding, liveInput) {
         packetData = {
         holding: holding,
         character: " ",
+        names: [" "],
         line: liveInput,
         color: "white",
         underline: false,
@@ -59,6 +60,7 @@ function assemble(currentCaptionObject, holding, liveInput) {
         packetData = {
             holding: holding,
             character: currentCaptionObject.character,
+            names: currentCaptionObject.names,
             line: currentCaptionObject.line,
             color: color,
             underline: currentCaptionObject.format.underline,

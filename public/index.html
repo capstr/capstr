@@ -254,13 +254,14 @@
             function getCookie(name) {
                 const value = `; ${document.cookie}`;
                 const parts = value.split(`; ${name}=`);
-                return parts.length === 2 ? parts.pop().split(';').shift() : undefined;
+                return parts.length === 2 ? decodeURIComponent(parts.pop().split(';').shift()) : undefined;
             }
 
             // Function to set a cookie
             function setCookie(name, value, days) {
                 const date = new Date();
                 date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+                value = encodeURIComponent(value); // Ensure the value is URL-encoded
                 document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
             }
 
@@ -492,13 +493,14 @@
                     var imgURL = text.imgURL
                     // text.line is [primary, ...translations]; live/manual input sends a plain string instead
                     var currentLangCaption = Array.isArray(text.line) ? (text.line[langSelect] ?? text.line[0]) : text.line;
+                    var currentLangCharacter = Array.isArray(text.names) ? (text.names[langSelect] ?? text.names[0]) : text.character;
                     document.getElementById('imgPopup').style.backgroundImage = `url('imgs/${imgURL}.jpg')`;
                     let appendedLine = brLeft + noteChar + currentLangCaption + noteChar + brRight;
                     currentCaption = currentLangCaption;
-                    currentChar = text.character;
+                    currentChar = currentLangCharacter;
                     //currentCaption = text.character + ": "+ currentLangCaption;
                     captionObj.innerHTML = appendedLine;
-                    characterObj.innerHTML = currentChar;
+                    characterObj.innerHTML = currentLangCharacter;
                 }
 
                 if (isImg == true) {
@@ -519,8 +521,8 @@
                 captionObj.style.fontVariantCaps = smallCaps;
                 captionObj.style.textDecoration = underline;
 
-                ghostObj.innerText = prevChar + ": " + prevCaption;
-                ghostObj2.innerText = prevprevChar + ": " + prevprevCaption;
+                ghostObj.innerText = prevChar == "" ? prevCaption : prevChar + ": " + prevCaption; // if prev charact
+                ghostObj2.innerText = prevprevChar == "" ? prevprevCaption : prevprevChar + ": " + prevprevCaption;
             }
 
 

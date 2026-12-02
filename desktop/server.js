@@ -176,13 +176,16 @@ const setCurrentCaptionObject = (index) => {
 
     // pull character from object and check if it exists in showfile.characters, if not default to 'default' character
     const character = currentCaptionObject['character'] || 'default';
+    
     const characterObj = showfile.characters[character];
     
     // if the character exists, set the color; otherwise, default to white
     if (characterObj) {
         currentCaptionObject.color = characterObj.color;
+        currentCaptionObject.names = showfile.characters[character].names;
     } else {
         currentCaptionObject.color = '#ffffff';
+        currentCaptionObject.names = [" "];
     }
    
     return currentCaptionObject;

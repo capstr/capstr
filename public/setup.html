@@ -79,7 +79,7 @@
             <div class="character-container">
                 <table id="character-table">
                     <thead id="table-header">
-                        <tr>
+                        <tr id="character-header-row">
                             <th>Character</th>
                             <th>Color</th>
                         </tr>
@@ -155,6 +155,8 @@
     <br><br>
 
     <script>
+
+
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 console.log('Fetching showfile.capstr');
@@ -163,8 +165,9 @@
                 console.log('Received showfile.capstr:', showfile);
 
                 populateLinetypes(showfile.linetypes);
-                populateCharacters(showfile.characters);
+                populateCharacters(showfile.characters, showfile.showinfo.languages);
                 populateShowInfo(showfile.showinfo);
+
             } catch (error) {
                 console.error('Error loading showfile:', error);
             }
@@ -219,15 +222,24 @@
             console.log('Table populated with linetypes');
         }
 
-        function populateCharacters(characters) {
+        function populateCharacters(characters, languages) {
             const charactersList = document.getElementById('charactersList');
             charactersList.innerHTML = '';
+
+            languages.forEach(language => {
+                const charHead = document.getElementById('character-header-row');
+                const langHeader = document.createElement('th');
+                langHeader.textContent = language;
+                charHead.appendChild(langHeader);
+            });
 
             Object.entries(characters).forEach(([name, character]) => {
                 const container = document.createElement('tr');
                 container.className = 'character-item';
                 const charCol = document.createElement('td')
                 const colCol = document.createElement('td')
+
+
 
                 const label = document.createElement('label');
                 label.textContent = name;
@@ -247,6 +259,19 @@
                 colCol.appendChild(colorPicker);
                 container.appendChild(charCol);
                 container.appendChild(colCol);
+
+                languages.forEach((language, index) => {
+                    const nameInput = document.createElement('input');
+                    nameInput.type = 'text';
+                    nameInput.className = 'char-input';
+                    nameInput.value = character.names?.[index] || name;
+                    const langCell = document.createElement('td');
+                    nameInput.dataset.name = name;
+                    nameInput.dataset.langIndex = index;
+                    langCell.appendChild(nameInput);
+                    container.appendChild(langCell);
+                });
+
                 charactersList.appendChild(container);
             });
             console.log('Characters populated');
@@ -277,6 +302,21 @@
                 colorPickers.forEach(picker => {
                     const chrName = picker.dataset.name;
                     showfile.characters[chrName].color = picker.value;
+                });
+
+                const nameInputs = document.querySelectorAll('.char-input');
+
+                nameInputs.forEach(input => {
+                    const chrName = input.dataset.name;
+                    const langIndex = input.dataset.langIndex;
+                    if (!showfile.characters[chrName].names) {
+                        showfile.characters[chrName].names = [];
+                    }
+                    
+                    showfile.characters[chrName].names[langIndex] = input.value;
+                    
+
+                    
                 });
 
                 const saveResponse = await fetch('/update-showfile', {

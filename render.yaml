@@ -3,7 +3,6 @@ services:
   name: capstr
   runtime: node
   repo: https://github.com/capstr/capstr
-  plan: free
   envVars:
   - key: SECRET_KEY
     sync: false
