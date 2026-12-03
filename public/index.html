@@ -116,14 +116,14 @@
                     </h3>
                     <p><b>Please respect your fellow audience members by:</b></p>
                     <div id="rules">
-                    <div class="emoji dnd"></div>
-                    <div class="yes">Putting your phone on silent and/or Do Not Disturb mode</div>
-                    <div class="emoji notext"></div>
-                    <div class="no">Not checking texts/emails/social media or making calls</div>
-                    <div class="emoji nophoto"></div>
-                    <div class="no">Not taking photos or videos</div>
-                    <div class="emoji brightness"></div>
-                    <div class="yes">Turning down your screen brightness</div>
+                        <div class="emoji dnd"></div>
+                        <div class="yes">Putting your phone on silent and/or Do Not Disturb mode</div>
+                        <div class="emoji notext"></div>
+                        <div class="no">Not checking texts/emails/social media or making calls</div>
+                        <div class="emoji nophoto"></div>
+                        <div class="no">Not taking photos or videos</div>
+                        <div class="emoji brightness"></div>
+                        <div class="yes">Turning down your screen brightness</div>
                     </div>
                     <p>In the unlikely event you lose connection, a ⚠️ icon will appear in the top right.
                         Refresh the
@@ -210,645 +210,656 @@
             const settings = document.getElementById("settingsPopup")
             const settingsIcon = document.getElementById("settingsIcon");
 
-            if (mode !== 'index') {
-
-                logo.style.display = 'none';
-                instructions.style.display = 'none';
-
-                // popups are already display:none by default, so nothing to do here
+            var OSName = "unknown";
+            var navApp = navigator.userAgent.toLowerCase();
+            if (navApp.indexOf("win") != -1) {
+                OSName = "windows";
             }
 
-            if (mode == 'opmonitor') {
-
-                opSize = 0.75;
-                settingsIcon.style.display = 'none';
-            }
-
-
-
-            const manageConnection = async () => {
-                isConnected = true; // Set isConnected to true immediately
-                indicator.innerText = '';
-                // Clear existing timer if there is one
-                if (timeoutHandle !== null) {
-                    clearTimeout(timeoutHandle);
-                }
-
-                // Wait for 15 seconds
-                await new Promise(resolve => {
-                    timeoutHandle = setTimeout(() => {
-                        isConnected = false; // After 15 seconds, set isConnected to false
-                        indicator.innerText = '⚠️';
-                        resolve(); // Resolve the promise after the timeout
-                    }, 17000); // 15000 milliseconds = 15 seconds
-                });
-            };
-
-            // ==========================================================
-            // Helper functions
-            // ==========================================================
-
-            // ---- Cookies ----
-
-            // Function to retrieve a cookie's value
-            function getCookie(name) {
-                const value = `; ${document.cookie}`;
-                const parts = value.split(`; ${name}=`);
-                return parts.length === 2 ? decodeURIComponent(parts.pop().split(';').shift()) : undefined;
-            }
-
-            // Function to set a cookie
-            function setCookie(name, value, days) {
-                const date = new Date();
-                date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-                value = encodeURIComponent(value); // Ensure the value is URL-encoded
-                document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
-            }
-
-            // ---- Appearance: color/ghost overrides, font size, font & language choice ----
-
-            function cycleWelcomeTexts() {
-                document.getElementById("character").innerText = `Welcome to ${venue}`;
-                document.getElementById("caption").innerText = `The performance of ${showname} will begin shortly.`;
-                if (!disableColor) {
-                    document.getElementById("character").style.color = 'yellow';
-                } else {
-                    document.getElementById("character").style.color = 'white';
-                }
-
-            }
-
-
-            // Function to check and apply overrides from cookies
-            function checkCookies() {
-
-                //color Cookie
-                const scaleCookieValue = getCookie("scaleCookie");
-                if (scaleCookieValue !== undefined) {
-                    fontScale = parseInt(scaleCookieValue); // Make sure to convert it to an integer if it's stored as a string
-                } else {
-                    fontScale = 100; // Default value if no cookie is found
-                }
-                setSize();
-
-                //
-                const colorCookie = getCookie("colorCookie");
-                console.log("color cookie: " + colorCookie)
-                if (colorCookie === "true") {
-                    disableColor = true;
-                } else {
-                    disableColor = false; // Default value if no cookie is found
-                }
-                setColor();
-
-                const fontCookie = getCookie("fontCookie");
-                if (fontCookie !== undefined) {
-                    currentFont = fontCookie;
-                } else {
-
-                }
-                changeFont(currentFont);
-
-                const ghostCookie = getCookie("ghostCookie");
-                if (ghostCookie === "false") {
-                    enableGhost = false;
-                } else {
-                    enableGhost = true; // Default value if no cookie is found
-                }
-                setGhost();;
-
-                // langCookie stores the language NAME, not langSelect's index, since indices aren't
-                // stable across shows with different language lists. It can't be resolved to an actual
-                // index until fetchShowSetup() loads the real language list, so just stash it for now.
-                savedLangCookie = getCookie("langCookie");
-
-            }
-
-            // Function to set size based on font scale
-            // Scales the root <html> font-size; every text element on the page is sized in
-            // rem in styles-viewer.css, so this one assignment scales all of them together
-            // instead of setting font-size on each element individually
-            function setSize() {
-                var normScale = (fontScale / 100) * sizeAdapt * opSize;
-                // sqrt(width * height) scales with viewport AREA rather than just height, so
-                // rotating the device (which swaps width/height but keeps the same area) doesn't
-                // cause the jarring size jump a pure vh/dvh basis would
-                var screenArea = window.innerWidth * window.innerHeight;
-                var areaBasis = Math.sqrt(screenArea);
-
-                // Additionally dampens by overall screen area, so a desktop/4K monitor (much
-                // higher total resolution than a phone) doesn't end up with huge text just
-                // because it has more pixels. Calibrated so an iPhone-ish viewport (~440x950)
-                // gets a factor of 1 (no dampening), and a laptop-ish viewport (~1500x980) gets
-                // roughly 0.5.
-                var referenceArea = 440 * 950;
-                var screenAreaFactor = Math.sqrt(referenceArea / screenArea);
-
-                document.documentElement.style.fontSize = (0.04 * areaBasis * screenAreaFactor * normScale) + 'px';
-                setCookie("scaleCookie", fontScale, 365); // Update the scale cookie
-            }
-
-            function setColor() {
-                console.log("setting color")
-                document.getElementById("capdiv").style.filter = disableColor ? 'grayscale(100%) brightness(500%)' : 'grayscale(0%)  brightness(100%)';
-                setCookie("colorCookie", disableColor, 365); // Update the scale cookie
-                setToggleButtonText(document.getElementById('colorCheckbox'), 'Use Character Colors', !disableColor);
-            }
-
-            // Updates a settings toggle button's highlight and its trailing ": On"/": Off" text
-            function setToggleButtonText(button, label, isOn) {
-                button.classList.toggle('on', isOn);
-                button.textContent = `${label}: ${isOn ? 'On' : 'Off'}`;
-            }
-
-            function changeFont(fontName) {
-                currentFont = fontName;
-                console.log("click");
-                document.body.style.fontFamily = fontName;
-                if (fontName == 'OpenDyslexic') {
-                    document.getElementById('caption').style.lineHeight = '120%';
-                    sizeAdapt = 0.85;
-                    setSize();
-                    console.log(fontName)
-                }
-                else if (fontName == 'comicNeue') {
-                    document.getElementById('caption').style.lineHeight = '120%';
-                    sizeAdapt = 1;
-                    setSize();
-                    console.log(fontName)
-                } else if (fontName == 'tinos') {
-                    document.getElementById('caption').style.lineHeight = '100%';
-                    sizeAdapt = 1.1;
-                    setSize();
-                    console.log(fontName)
-                } else {
-                    document.getElementById('caption').style.lineHeight = '';
-                    sizeAdapt = 1;
-                    setSize();
-                    console.log(fontName)
-                };
-                updatefontlist();
-                setCookie("fontCookie", currentFont, 365); // Update the scale cookie
-            }
-            function setGhost() {
-                setToggleButtonText(document.getElementById('ghostCheckbox'), 'Show Previous 2 Captions', enableGhost);
-                {
                     if (mode !== 'index') {
-                        ghostdiv.style.display = "none"
-                    } else {
-                        ghostdiv.style.display = enableGhost ? 'block' : 'none';
-                        setCookie("ghostCookie", enableGhost, 365);
+
+                        logo.style.display = 'none';
+                        instructions.style.display = 'none';
+
+                        // popups are already display:none by default, so nothing to do here
                     }
-                }
-            }
 
-            // Marks the .settingsButton matching currentFont as .on, clearing it from the rest,
-            // and keeps the "Font: {name}" label in sync — mirrors updateLangHighlight()
-            function updatefontlist() {
-                const fontIds = { '': 'defaultFont', 'tinos': 'tnrFont', 'comicNeue': 'csFont', 'OpenDyslexic': 'odFont' };
-                const activeId = fontIds[currentFont];
-                document.querySelectorAll('#fontOptions .settingsButton').forEach((button) => {
-                    const isActive = button.id === activeId;
-                    button.classList.toggle('on', isActive);
-                    if (isActive) {
-                        document.getElementById('fontLabel').innerText = "Font: " + button.innerText;
+                    if (mode == 'opmonitor') {
+
+                        opSize = 0.75;
+                        settingsIcon.style.display = 'none';
                     }
-                });
-            }
-
-            function changeLang(index, languageName) {
-                langSelect = index; // dropdown now lists primary too, so index lines up directly with text.line
-                updateLangHighlight();
-                setCookie("langCookie", languageName, 365); // store the language NAME, not the index, so it still makes sense on a different show
-                console.log("languagechanged: " + langSelect);
-            }
-
-            // Marks the .settingsOption button matching langSelect as .on, clearing it from the rest,
-            // and keeps the "Language: {name}" label in sync — called both on a click (changeLang)
-            // and once on initial load once fetchShowSetup() resolves langSelect from the cookie
-            function updateLangHighlight() {
-                const buttons = document.querySelectorAll('.langOptions .settingsButton');
-                buttons.forEach((button, index) => {
-                    button.classList.toggle('on', index === langSelect);
-                });
-                if (buttons[langSelect]) {
-                    document.getElementById("langLabel").innerText = "Language: " + buttons[langSelect].innerText;
-                }
-            }
-
-            // ---- Caption rendering / hold state ----
-
-            function holdShow() {
-
-                captionObj.innerHTML = "";
-                characterObj.innerHTML = "";
-
-                if (mode != "monitor") {
-                    captionObj.innerHTML = `This production of ${showname} will begin shortly `;
-                    characterObj.innerHTML = `Welcome to ${venue}`;
-                }
-
-                captionObj.style.color = "white";
-                characterObj.style.color = "white";
-
-                ghostdiv.style.display = "none";
-
-            }
-
-            function unHold() {
-
-                if (enableGhost == false || mode !== 'index') {
-
-                    ghostdiv.style.display = "none";
-                } else {
-                    ghostdiv.style.display = "block";
-                }
-            }
-
-            // Function to apply text styling and captions from event data
-            function caption(text) {
-                console.log(text);
-                if (text.holding == true) {
-                    holding = true;
-                    holdShow();
-                } else { holding = false }
-
-                if (!holding) {
-                    unHold();
-                    fetchShowSetup();
-                    prevprevCaption = prevCaption;
-                    prevprevChar = prevChar;
-                    prevprevColor = prevColor;
-                    prevCaption = currentCaption;
-                    prevChar = currentChar;
-                    prevColor = currentColor;
-                    var fontStyle = text.italics ? "italic" : "normal";
-                    var fontWeight = text.bold ? "bold" : "normal";
-                    var smallCaps = text.caps ? "small-caps" : "normal";
-                    var underline = text.underline ? "underline" : "none";
-                    var brLeft = text.brackets ? "[" : "";
-                    var brRight = text.brackets ? "]" : "";
-                    var noteChar = text.notes ? " ♫ " : "";
-                    var isImg = text.isImg
-                    var imgURL = text.imgURL
-                    // text.line is [primary, ...translations]; live/manual input sends a plain string instead
-                    var currentLangCaption = Array.isArray(text.line) ? (text.line[langSelect] ?? text.line[0]) : text.line;
-                    var currentLangCharacter = Array.isArray(text.names) ? (text.names[langSelect] ?? text.names[0]) : text.character;
-                    document.getElementById('imgPopup').style.backgroundImage = `url('imgs/${imgURL}.jpg')`;
-                    let appendedLine = brLeft + noteChar + currentLangCaption + noteChar + brRight;
-                    currentCaption = currentLangCaption;
-                    currentChar = currentLangCharacter;
-                    //currentCaption = text.character + ": "+ currentLangCaption;
-                    captionObj.innerHTML = appendedLine;
-                    characterObj.innerHTML = currentLangCharacter;
-                }
-
-                if (isImg == true) {
-                    document.getElementById('imgPopup').style.display = 'block';
-                } else if (isImg == false) {
-                    document.getElementById('imgPopup').style.display = 'none';
-                }
-
-                captionObj.style.color = text.color;
-                characterObj.style.color = text.color;
-                console.log(text.color);
-                ghostObj.style.color = prevColor;
-                ghostObj2.style.color = prevprevColor;
-                currentColor = text.color;
-
-                captionObj.style.fontStyle = fontStyle;
-                captionObj.style.fontWeight = fontWeight;
-                captionObj.style.fontVariantCaps = smallCaps;
-                captionObj.style.textDecoration = underline;
-
-                ghostObj.innerText = prevChar == "" ? prevCaption : prevChar + ": " + prevCaption; // if prev charact
-                ghostObj2.innerText = prevprevChar == "" ? prevprevCaption : prevprevChar + ": " + prevprevCaption;
-            }
 
 
-            // ---- Show setup polling ----
 
-            // Function to poll the web server and get the venue and show variables
-            async function fetchShowSetup() {
-                try {
-                    const response = await fetch('/show-setup-client', {
-                        method: 'GET', // Assuming the server has a GET endpoint to fetch the show setup data
-                        headers: {
-                            'Content-Type': 'application/json'
+                    const manageConnection = async () => {
+                        isConnected = true; // Set isConnected to true immediately
+                        indicator.innerText = '';
+                        // Clear existing timer if there is one
+                        if (timeoutHandle !== null) {
+                            clearTimeout(timeoutHandle);
                         }
-                    });
 
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
+                        // Wait for 15 seconds
+                        await new Promise(resolve => {
+                            timeoutHandle = setTimeout(() => {
+                                isConnected = false; // After 15 seconds, set isConnected to false
+                                indicator.innerText = '⚠️';
+                                resolve(); // Resolve the promise after the timeout
+                            }, 17000); // 15000 milliseconds = 15 seconds
+                        });
+                    };
+
+                    // ==========================================================
+                    // Helper functions
+                    // ==========================================================
+
+                    // ---- Cookies ----
+
+                    // Function to retrieve a cookie's value
+                    function getCookie(name) {
+                        const value = `; ${document.cookie}`;
+                        const parts = value.split(`; ${name}=`);
+                        return parts.length === 2 ? decodeURIComponent(parts.pop().split(';').shift()) : undefined;
                     }
 
-                    const data = await response.json();
-                    console.log('Show Setup Data:', data);
-
-                    venue = data.venue;
-                    showname = data.showname;
-                    let numLangs = data.numLangs;
-                    document.getElementById("venuename").innerText = venue;
-                    // document.getElementById("venuewelcomecycle").innerText = venue;
-                    document.title = showname;
-
-                    if (numLangs >= 2) {
-                        document.getElementById("langdiv").style.display = 'block';
-                        console.log('langIcon');
-                    } else {
-                        document.getElementById("langdiv").style.display = 'none';
-                        console.log('no langIcon');
+                    // Function to set a cookie
+                    function setCookie(name, value, days) {
+                        const date = new Date();
+                        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+                        value = encodeURIComponent(value); // Ensure the value is URL-encoded
+                        document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
                     }
 
-                    console.log('Venue:', venue);
-                    console.log('Show Name:', showname);
-                    holding = data.holding;
-                    if (data.holding == true) {
-                        holdShow();
-                    } else {
-                        unHold();
-                    }
+                    // ---- Appearance: color/ghost overrides, font size, font & language choice ----
 
-                    let languages = data.languages; // all languages, primary included, in the same order as text.line
-
-                    const langOptionsDiv = document.querySelector('.langOptions');
-                    langOptionsDiv.innerHTML = ''; // avoid piling up duplicate buttons on every caption update
-                    languages.forEach((language, index) => {
-                        const option = document.createElement('div');
-                        option.className = 'settingsButton';
-                        option.textContent = language;
-                        option.addEventListener('click', () => changeLang(index, language));
-                        langOptionsDiv.appendChild(option);
-                    });
-                    // resolve the saved language name to an index now that the real list is known;
-                    // only do this once, on initial load, so it doesn't override a live manual choice
-                    // on every later caption
-                    if (savedLangCookie !== undefined) {
-                        const savedIndex = languages.indexOf(savedLangCookie);
-                        langSelect = savedIndex >= 0 ? savedIndex : 0; // fall back to primary if that language doesn't exist for this show
-                        savedLangCookie = undefined;
-                    }
-
-                    // rebuilding the buttons above loses any .on class; restore it to whatever
-                    // language is actually active (langSelect)
-                    updateLangHighlight();
-                    setCookie("langCookie", languages[langSelect], 365);
-
-                    // You can now use these variables to update your UI or perform other actions
-                } catch (error) {
-                    console.error('Error fetching show setup data:', error);
-                }
-            }
-
-            // Inserts top/bottom fade cues into a scrollable element and keeps them in sync with
-            // its actual scroll position: hidden entirely if the content isn't taller than the
-            // viewport, and each one fades out smoothly as its edge comes into view.
-            function setupScrollFade(el) {
-                const topFade = document.createElement('div');
-                topFade.className = 'scroll-fade scroll-fade-top';
-                const bottomFade = document.createElement('div');
-                bottomFade.className = 'scroll-fade scroll-fade-bottom';
-                el.insertBefore(topFade, el.firstChild);
-                el.appendChild(bottomFade);
-
-                function update() {
-                    const isScrollable = el.scrollHeight > el.clientHeight + 1;
-                    const canScrollUp = el.scrollTop > 1;
-                    const canScrollDown = el.scrollTop < el.scrollHeight - el.clientHeight - 1;
-                    topFade.style.opacity = (isScrollable && canScrollUp) ? '1' : '0';
-                    bottomFade.style.opacity = (isScrollable && canScrollDown) ? '1' : '0';
-                }
-
-                el.addEventListener('scroll', update);
-                // catches size changes while already visible: window resize, content changing
-                new ResizeObserver(update).observe(el);
-                // ResizeObserver doesn't reliably fire for display:none -> visible (there's no
-                // previous box to compare against), so also watch the popup's own style
-                // attribute directly to catch it actually being opened
-                const popupEl = el.closest('.popup');
-                if (popupEl) {
-                    new MutationObserver(update).observe(popupEl, { attributes: true, attributeFilter: ['style'] });
-                }
-                update();
-            }
-
-            document.querySelectorAll('.popup-content').forEach(setupScrollFade);
-
-            // ==========================================================
-            // Entry point
-            // ==========================================================
-            // must run before fetchShowSetup(), otherwise savedLangCookie is still unset when
-            // fetchShowSetup() resolves the language cookie, and it gets overwritten with primary
-            checkCookies();
-            fetchShowSetup();
-            captionObj.innerHTML = `This production of ${showname} will begin shortly `;
-            characterObj.innerHTML = `Welcome to ${venue}`;
-
-            // setSize()'s area basis is computed from the current window size, not a live CSS
-            // unit, so it needs recomputing whenever the viewport dimensions actually change
-            window.addEventListener('resize', setSize);
-            window.addEventListener('orientationchange', setSize);
-
-            // Event listener setup for color theme switch
-            document.getElementById("defaultFont").addEventListener("click", function () {
-                changeFont('')
-            });
-            document.getElementById("tnrFont").addEventListener("click", function () {
-                changeFont('tinos')
-            });
-            document.getElementById("odFont").addEventListener("click", function () {
-                changeFont('OpenDyslexic')
-            });
-            document.getElementById("csFont").addEventListener("click", function () {
-                changeFont('comicNeue')
-            });
-
-
-            // Initialization function on page load
-            window.onload = async function () {
-                // Call the function on page load
-
-                //checkOverrides();
-                checkCookies();
-                await fetchShowSetup(); // ensure venue/showname are populated before cycleWelcomeTexts() reads them
-                manageConnection();
-
-            };
-
-            // Server-sent events for caption updates
-            var es = new EventSource('/events');
-            es.onmessage = function (event) {
-
-
-                var data = JSON.parse(event.data);
-                if (!data.keepAlive) { // Ignore keep-alive messages
-                    manageConnection();
-                    caption(data); // Apply the caption styling based on data
-                    currentData = data;
-                } else {
-                    manageConnection();
-                    console.log("ping received");
-                }
-            };
-
-            // Error handling for server-sent events
-            es.addEventListener('error', function () {
-                console.error('Error with event source.');
-            });
-
-            // Handling undefined captions as connection lost
-            if (document.getElementById("caption").innerHTML === "undefined" && document.getElementById("character").innerHTML === "undefined") {
-                captionObj.innerHTML = "Connection lost";
-                characterObj.innerHTML = "Please refresh";
-            }
-
-            document.getElementById('settingsIcon').onclick = function () {
-
-                if (settingsOpen == false) {
-                    settings.style.display = 'block';
-                    settingsOpen = true;
-                    document.getElementById('settingsIcon').style.border = "3px yellow"
-                } else {
-                    settings.style.display = 'none';
-                    settingsOpen = false;
-                    document.getElementById('settingsIcon').style.border = ""
-                }
-
-                if (fontScale === undefined) {
-                } else { document.getElementById('fontSizeValue').innerText = fontScale + '%'; }
-                document.getElementById('fontSizeSlider').value = fontScale;
-                updatefontlist();
-            };
-
-            document.getElementById('showLangs').onclick = function () {
-
-                const langOptions = document.getElementById('langOptions');
-
-                if (langOptions.style.display == "block") {
-                    langOptions.style.display = "none"
-                    document.getElementById('langdiv').classList.add('collapsed');
-                } else {
-                    langOptions.style.display = "block"
-                    document.getElementById('langdiv').classList.remove('collapsed');
-                }
-            };
-
-            document.getElementById('showFonts').onclick = function () {
-
-                const fontOptions = document.getElementById('fontOptions');
-
-                if (fontOptions.style.display == "block") {
-                    fontOptions.style.display = "none"
-                    document.getElementById('fontDiv').classList.add('collapsed');
-                } else {
-                    fontOptions.style.display = "block"
-                    document.getElementById('fontDiv').classList.remove('collapsed');
-                }
-            };
-
-
-            document.getElementById('colorCheckbox').onclick = function () {
-                disableColor = !disableColor;
-                setColor();
-            };
-
-            document.getElementById('ghostCheckbox').onclick = function () {
-                enableGhost = !enableGhost;
-                setGhost();
-            };
-
-            /*             document.getElementById('langIcon').onclick = function () {
-                            updatelanglist()
-                            document.getElementById('langPopup').style.display = 'block';
-                        }; */
-
-            document.querySelectorAll('.close').forEach(closeButton => {
-                closeButton.onclick = function () {
-                    this.parentElement.parentElement.style.display = 'none'; // Hide only the respective popup
-                    console.log("click");
-                };
-            }
-            );
-
-            document.getElementById('fontSizeSlider').oninput = function () {
-                fontScale = this.value;
-                setSize();
-                document.getElementById('fontSizeValue').innerText = fontScale + '%';
-
-                // Growing the root font-size grows everything above the slider in the
-                // popup too, pushing it down the screen mid-drag. The slider sits last in
-                // the popup, so just pin the scroll to the bottom while dragging to keep
-                // it in place instead of tracking the exact movement.
-                const popupContent = this.closest('.popup-content');
-                if (popupContent) {
-                    popupContent.scrollTop = popupContent.scrollHeight;
-                }
-            };
-
-            document.getElementById('connectionIndicator').onclick = function () {
-
-                if (isConnected == false) {
-                    window.location.reload();;
-                }
-            };
-
-            if (mode != "opmonitor") {
-
-                document.getElementById('logo').onclick = function () {
-                    if (fullscreen == false) {
-                        document.getElementById('fsContainer').requestFullscreen();
-                        fullscreen = true;
-                    }
-                    else {
-                        document.exitFullscreen();
-                        fullscreen = false;
-                    }
-                };
-
-                document.addEventListener('keydown', (event) => {
-                    if (event.key === 'f') {
-                        if (fullscreen == false) {
-                            document.getElementById('fsContainer').requestFullscreen();
-                            fullscreen = true;
-                            document.getElementById('logo').style.display = 'none';
+                    function cycleWelcomeTexts() {
+                        document.getElementById("character").innerText = `Welcome to ${venue}`;
+                        document.getElementById("caption").innerText = `The performance of ${showname} will begin shortly.`;
+                        if (!disableColor) {
+                            document.getElementById("character").style.color = 'yellow';
+                        } else {
+                            document.getElementById("character").style.color = 'white';
                         }
-                        else {
-                            document.exitFullscreen();
-                            fullscreen = false;
-                            if (mode == "index") {
-                                document.getElementById('logo').style.display = 'block';
+
+                    }
+
+
+                    // Function to check and apply overrides from cookies
+                    function checkCookies() {
+
+                        //color Cookie
+                        const scaleCookieValue = getCookie("scaleCookie");
+                        if (scaleCookieValue !== undefined) {
+                            fontScale = parseInt(scaleCookieValue); // Make sure to convert it to an integer if it's stored as a string
+                        } else {
+                            fontScale = 100; // Default value if no cookie is found
+                        }
+                        setSize();
+
+                        //
+                        const colorCookie = getCookie("colorCookie");
+                        console.log("color cookie: " + colorCookie)
+                        if (colorCookie === "true") {
+                            disableColor = true;
+                        } else {
+                            disableColor = false; // Default value if no cookie is found
+                        }
+                        setColor();
+
+                        const fontCookie = getCookie("fontCookie");
+                        if (fontCookie !== undefined) {
+                            currentFont = fontCookie;
+                        } else {
+
+                        }
+                        changeFont(currentFont);
+
+                        const ghostCookie = getCookie("ghostCookie");
+                        if (ghostCookie === "false") {
+                            enableGhost = false;
+                        } else {
+                            enableGhost = true; // Default value if no cookie is found
+                        }
+                        setGhost();;
+
+                        // langCookie stores the language NAME, not langSelect's index, since indices aren't
+                        // stable across shows with different language lists. It can't be resolved to an actual
+                        // index until fetchShowSetup() loads the real language list, so just stash it for now.
+                        savedLangCookie = getCookie("langCookie");
+
+                    }
+
+                    // Function to set size based on font scale
+                    // Scales the root <html> font-size; every text element on the page is sized in
+                    // rem in styles-viewer.css, so this one assignment scales all of them together
+                    // instead of setting font-size on each element individually
+                    function setSize() {
+                        var normScale = (fontScale / 100) * sizeAdapt * opSize;
+                        // sqrt(width * height) scales with viewport AREA rather than just height, so
+                        // rotating the device (which swaps width/height but keeps the same area) doesn't
+                        // cause the jarring size jump a pure vh/dvh basis would
+                        var screenArea = window.innerWidth * window.innerHeight;
+                        var areaBasis = Math.sqrt(screenArea);
+
+                        // Additionally dampens by overall screen area, so a desktop/4K monitor (much
+                        // higher total resolution than a phone) doesn't end up with huge text just
+                        // because it has more pixels. Calibrated so an iPhone-ish viewport (~440x950)
+                        // gets a factor of 1 (no dampening), and a laptop-ish viewport (~1500x980) gets
+                        // roughly 0.5.
+                        var referenceArea = 440 * 950;
+                        var screenAreaFactor = Math.sqrt(referenceArea / screenArea);
+
+                        document.documentElement.style.fontSize = (0.04 * areaBasis * screenAreaFactor * normScale) + 'px';
+                        setCookie("scaleCookie", fontScale, 365); // Update the scale cookie
+                    }
+
+                    function setColor() {
+                        console.log("setting color")
+                        document.getElementById("capdiv").style.filter = disableColor ? 'grayscale(100%) brightness(500%)' : 'grayscale(0%)  brightness(100%)';
+                        setCookie("colorCookie", disableColor, 365); // Update the scale cookie
+                        setToggleButtonText(document.getElementById('colorCheckbox'), 'Use Character Colors', !disableColor);
+                    }
+
+                    // Updates a settings toggle button's highlight and its trailing ": On"/": Off" text
+                    function setToggleButtonText(button, label, isOn) {
+                        button.classList.toggle('on', isOn);
+                        button.textContent = `${label}: ${isOn ? 'On' : 'Off'}`;
+                    }
+
+                    function changeFont(fontName) {
+                        currentFont = fontName;
+                        console.log("click");
+                        document.body.style.fontFamily = fontName;
+                        if (fontName == 'OpenDyslexic') {
+                            document.getElementById('caption').style.lineHeight = '120%';
+                            sizeAdapt = 0.85;
+                            setSize();
+                            console.log(fontName)
+                        }
+                        else if (fontName == 'comicNeue') {
+                            document.getElementById('caption').style.lineHeight = '120%';
+                            sizeAdapt = 1;
+                            setSize();
+                            console.log(fontName)
+                        } else if (fontName == 'tinos') {
+                            document.getElementById('caption').style.lineHeight = '100%';
+                            sizeAdapt = 1.1;
+                            setSize();
+                            console.log(fontName)
+                        } else {
+                            document.getElementById('caption').style.lineHeight = '';
+                            sizeAdapt = 1;
+                            setSize();
+                            console.log(fontName)
+                        };
+                        updatefontlist();
+                        setCookie("fontCookie", currentFont, 365); // Update the scale cookie
+                    }
+                    function setGhost() {
+                        setToggleButtonText(document.getElementById('ghostCheckbox'), 'Show Previous 2 Captions', enableGhost);
+                        {
+                            if (mode !== 'index') {
+                                ghostdiv.style.display = "none"
+                            } else {
+                                ghostdiv.style.display = enableGhost ? 'block' : 'none';
+                                setCookie("ghostCookie", enableGhost, 365);
                             }
                         }
                     }
-                });
-            };
 
-            if (mode == "monitor") {
-                document.getElementById("titlebar").style.display = "block";
-                settingsIcon.classList.add('invisible');
-            };
+                    // Marks the .settingsButton matching currentFont as .on, clearing it from the rest,
+                    // and keeps the "Font: {name}" label in sync — mirrors updateLangHighlight()
+                    function updatefontlist() {
+                        const fontIds = { '': 'defaultFont', 'tinos': 'tnrFont', 'comicNeue': 'csFont', 'OpenDyslexic': 'odFont' };
+                        const activeId = fontIds[currentFont];
+                        document.querySelectorAll('#fontOptions .settingsButton').forEach((button) => {
+                            const isActive = button.id === activeId;
+                            button.classList.toggle('on', isActive);
+                            if (isActive) {
+                                document.getElementById('fontLabel').innerText = "Font: " + button.innerText;
+                            }
+                        });
+                    }
 
+                    function changeLang(index, languageName) {
+                        langSelect = index; // dropdown now lists primary too, so index lines up directly with text.line
+                        updateLangHighlight();
+                        setCookie("langCookie", languageName, 365); // store the language NAME, not the index, so it still makes sense on a different show
+                        console.log("languagechanged: " + langSelect);
+                    }
 
-
-            document.addEventListener('click', function (event) {
-                // Check if the click happened outside of popup-content and is not from a popup-opener
-                if (!event.target.closest('.popup-content') && !event.target.closest('.icon')) {
-                    // Close all popups
-                    var popups = document.querySelectorAll('.popup');
-                    for (var i = 0; i < popups.length; i++) {
-                        if (popups[i].style.display == 'block') {
-                            popups[i].style.display = 'none';
+                    // Marks the .settingsOption button matching langSelect as .on, clearing it from the rest,
+                    // and keeps the "Language: {name}" label in sync — called both on a click (changeLang)
+                    // and once on initial load once fetchShowSetup() resolves langSelect from the cookie
+                    function updateLangHighlight() {
+                        const buttons = document.querySelectorAll('.langOptions .settingsButton');
+                        buttons.forEach((button, index) => {
+                            button.classList.toggle('on', index === langSelect);
+                        });
+                        if (buttons[langSelect]) {
+                            document.getElementById("langLabel").innerText = "Language: " + buttons[langSelect].innerText;
                         }
                     }
-                    settingsOpen = false;
-                }
-            });
+
+                    // ---- Caption rendering / hold state ----
+
+                    function holdShow() {
+
+                        captionObj.innerHTML = "";
+                        characterObj.innerHTML = "";
+
+                        if (mode != "monitor") {
+                            captionObj.innerHTML = `This production of ${showname} will begin shortly `;
+                            characterObj.innerHTML = `Welcome to ${venue}`;
+                        }
+
+                        captionObj.style.color = "white";
+                        characterObj.style.color = "white";
+
+                        ghostdiv.style.display = "none";
+
+                    }
+
+                    function unHold() {
+
+                        if (enableGhost == false || mode !== 'index') {
+
+                            ghostdiv.style.display = "none";
+                        } else {
+                            ghostdiv.style.display = "block";
+                        }
+                    }
+
+                    // Function to apply text styling and captions from event data
+                    function caption(text) {
+                        console.log(text);
+                        if (text.holding == true) {
+                            holding = true;
+                            holdShow();
+                        } else { holding = false }
+
+                        if (!holding) {
+                            unHold();
+                            fetchShowSetup();
+                            prevprevCaption = prevCaption;
+                            prevprevChar = prevChar;
+                            prevprevColor = prevColor;
+                            prevCaption = currentCaption;
+                            prevChar = currentChar;
+                            prevColor = currentColor;
+                            var fontStyle = text.italics ? "italic" : "normal";
+                            var fontWeight = text.bold ? "bold" : "normal";
+                            var smallCaps = text.caps ? "small-caps" : "normal";
+                            var underline = text.underline ? "underline" : "none";
+                            var brLeft = text.brackets ? "[" : "";
+                            var brRight = text.brackets ? "]" : "";
+                            var noteChar = text.notes ? " ♫ " : "";
+                            var isImg = text.isImg
+                            var imgURL = text.imgURL
+                            // text.line is [primary, ...translations]; live/manual input sends a plain string instead
+                            var currentLangCaption = Array.isArray(text.line) ? (text.line[langSelect] ?? text.line[0]) : text.line;
+                            var currentLangCharacter = Array.isArray(text.names) ? (text.names[langSelect] ?? text.names[0]) : text.character;
+                            document.getElementById('imgPopup').style.backgroundImage = `url('imgs/${imgURL}.jpg')`;
+                            let appendedLine = brLeft + noteChar + currentLangCaption + noteChar + brRight;
+                            currentCaption = currentLangCaption;
+                            currentChar = currentLangCharacter;
+                            //currentCaption = text.character + ": "+ currentLangCaption;
+                            captionObj.innerHTML = appendedLine;
+                            characterObj.innerHTML = currentLangCharacter;
+                        }
+
+                        if (isImg == true) {
+                            document.getElementById('imgPopup').style.display = 'block';
+                        } else if (isImg == false) {
+                            document.getElementById('imgPopup').style.display = 'none';
+                        }
+
+                        captionObj.style.color = text.color;
+                        characterObj.style.color = text.color;
+                        console.log(text.color);
+                        ghostObj.style.color = prevColor;
+                        ghostObj2.style.color = prevprevColor;
+                        currentColor = text.color;
+
+                        captionObj.style.fontStyle = fontStyle;
+                        captionObj.style.fontWeight = fontWeight;
+                        captionObj.style.fontVariantCaps = smallCaps;
+                        captionObj.style.textDecoration = underline;
+
+                        ghostObj.innerText = prevChar == "" ? prevCaption : prevChar + ": " + prevCaption; // if prev charact
+                        ghostObj2.innerText = prevprevChar == "" ? prevprevCaption : prevprevChar + ": " + prevprevCaption;
+                    }
+
+
+                    // ---- Show setup polling ----
+
+                    // Function to poll the web server and get the venue and show variables
+                    async function fetchShowSetup() {
+                        try {
+                            const response = await fetch('/show-setup-client', {
+                                method: 'GET', // Assuming the server has a GET endpoint to fetch the show setup data
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                }
+                            });
+
+                            if (!response.ok) {
+                                throw new Error(`HTTP error! status: ${response.status}`);
+                            }
+
+                            const data = await response.json();
+                            console.log('Show Setup Data:', data);
+
+                            venue = data.venue;
+                            showname = data.showname;
+                            let numLangs = data.numLangs;
+                            document.getElementById("venuename").innerText = venue;
+                            // document.getElementById("venuewelcomecycle").innerText = venue;
+                            document.title = showname;
+
+                            if (numLangs >= 2) {
+                                document.getElementById("langdiv").style.display = 'block';
+                                console.log('langIcon');
+                            } else {
+                                document.getElementById("langdiv").style.display = 'none';
+                                console.log('no langIcon');
+                            }
+
+                            console.log('Venue:', venue);
+                            console.log('Show Name:', showname);
+                            holding = data.holding;
+                            if (data.holding == true) {
+                                holdShow();
+                            } else {
+                                unHold();
+                            }
+
+                            let languages = data.languages; // all languages, primary included, in the same order as text.line
+
+                            const langOptionsDiv = document.querySelector('.langOptions');
+                            langOptionsDiv.innerHTML = ''; // avoid piling up duplicate buttons on every caption update
+                            languages.forEach((language, index) => {
+                                const option = document.createElement('div');
+                                option.className = 'settingsButton';
+                                option.textContent = language;
+                                option.addEventListener('click', () => changeLang(index, language));
+                                langOptionsDiv.appendChild(option);
+                            });
+                            // resolve the saved language name to an index now that the real list is known;
+                            // only do this once, on initial load, so it doesn't override a live manual choice
+                            // on every later caption
+                            if (savedLangCookie !== undefined) {
+                                const savedIndex = languages.indexOf(savedLangCookie);
+                                langSelect = savedIndex >= 0 ? savedIndex : 0; // fall back to primary if that language doesn't exist for this show
+                                savedLangCookie = undefined;
+                            }
+
+                            // rebuilding the buttons above loses any .on class; restore it to whatever
+                            // language is actually active (langSelect)
+                            updateLangHighlight();
+                            setCookie("langCookie", languages[langSelect], 365);
+
+                            // You can now use these variables to update your UI or perform other actions
+                        } catch (error) {
+                            console.error('Error fetching show setup data:', error);
+                        }
+                    }
+
+                    // Inserts top/bottom fade cues into a scrollable element and keeps them in sync with
+                    // its actual scroll position: hidden entirely if the content isn't taller than the
+                    // viewport, and each one fades out smoothly as its edge comes into view.
+                    function setupScrollFade(el) {
+                        const topFade = document.createElement('div');
+                        topFade.className = 'scroll-fade scroll-fade-top';
+                        const bottomFade = document.createElement('div');
+                        bottomFade.className = 'scroll-fade scroll-fade-bottom';
+                        el.insertBefore(topFade, el.firstChild);
+                        el.appendChild(bottomFade);
+
+                        function update() {
+                            const isScrollable = el.scrollHeight > el.clientHeight + 1;
+                            const canScrollUp = el.scrollTop > 1;
+                            const canScrollDown = el.scrollTop < el.scrollHeight - el.clientHeight - 1;
+                            topFade.style.opacity = (isScrollable && canScrollUp) ? '1' : '0';
+                            bottomFade.style.opacity = (isScrollable && canScrollDown) ? '1' : '0';
+                        }
+
+                        el.addEventListener('scroll', update);
+                        // catches size changes while already visible: window resize, content changing
+                        new ResizeObserver(update).observe(el);
+                        // ResizeObserver doesn't reliably fire for display:none -> visible (there's no
+                        // previous box to compare against), so also watch the popup's own style
+                        // attribute directly to catch it actually being opened
+                        const popupEl = el.closest('.popup');
+                        if (popupEl) {
+                            new MutationObserver(update).observe(popupEl, { attributes: true, attributeFilter: ['style'] });
+                        }
+                        update();
+                    }
+
+                    document.querySelectorAll('.popup-content').forEach(setupScrollFade);
+
+                    // ==========================================================
+                    // Entry point
+                    // ==========================================================
+                    // must run before fetchShowSetup(), otherwise savedLangCookie is still unset when
+                    // fetchShowSetup() resolves the language cookie, and it gets overwritten with primary
+                    checkCookies();
+                    fetchShowSetup();
+                    captionObj.innerHTML = `This production of ${showname} will begin shortly `;
+                    characterObj.innerHTML = `Welcome to ${venue}`;
+
+                    // setSize()'s area basis is computed from the current window size, not a live CSS
+                    // unit, so it needs recomputing whenever the viewport dimensions actually change
+                    window.addEventListener('resize', setSize);
+                    window.addEventListener('orientationchange', setSize);
+
+                    // Event listener setup for color theme switch
+                    document.getElementById("defaultFont").addEventListener("click", function () {
+                        changeFont('')
+                    });
+                    document.getElementById("tnrFont").addEventListener("click", function () {
+                        changeFont('tinos')
+                    });
+                    document.getElementById("odFont").addEventListener("click", function () {
+                        changeFont('OpenDyslexic')
+                    });
+                    document.getElementById("csFont").addEventListener("click", function () {
+                        changeFont('comicNeue')
+                    });
+
+
+                    // Initialization function on page load
+                    window.onload = async function () {
+                        // Call the function on page load
+
+                        //checkOverrides();
+                        checkCookies();
+                        await fetchShowSetup(); // ensure venue/showname are populated before cycleWelcomeTexts() reads them
+                        manageConnection();
+
+                    };
+
+                    // Server-sent events for caption updates
+                    var es = new EventSource('/events');
+                    es.onmessage = function (event) {
+
+
+                        var data = JSON.parse(event.data);
+                        if (!data.keepAlive) { // Ignore keep-alive messages
+                            manageConnection();
+                            caption(data); // Apply the caption styling based on data
+                            currentData = data;
+                        } else {
+                            manageConnection();
+                            console.log("ping received");
+                        }
+                    };
+
+                    // Error handling for server-sent events
+                    es.addEventListener('error', function () {
+                        console.error('Error with event source.');
+                    });
+
+                    // Handling undefined captions as connection lost
+                    if (document.getElementById("caption").innerHTML === "undefined" && document.getElementById("character").innerHTML === "undefined") {
+                        captionObj.innerHTML = "Connection lost";
+                        characterObj.innerHTML = "Please refresh";
+                    }
+
+                    document.getElementById('settingsIcon').onclick = function () {
+
+                        if (settingsOpen == false) {
+                            settings.style.display = 'block';
+                            settingsOpen = true;
+                            document.getElementById('settingsIcon').style.border = "3px yellow"
+                        } else {
+                            settings.style.display = 'none';
+                            settingsOpen = false;
+                            document.getElementById('settingsIcon').style.border = ""
+                        }
+
+                        if (fontScale === undefined) {
+                        } else { document.getElementById('fontSizeValue').innerText = fontScale + '%'; }
+                        document.getElementById('fontSizeSlider').value = fontScale;
+                        updatefontlist();
+                    };
+
+                    document.getElementById('showLangs').onclick = function () {
+
+                        const langOptions = document.getElementById('langOptions');
+
+                        if (langOptions.style.display == "block") {
+                            langOptions.style.display = "none"
+                            document.getElementById('langdiv').classList.add('collapsed');
+                        } else {
+                            langOptions.style.display = "block"
+                            document.getElementById('langdiv').classList.remove('collapsed');
+                        }
+                    };
+
+                    document.getElementById('showFonts').onclick = function () {
+
+                        const fontOptions = document.getElementById('fontOptions');
+
+                        if (fontOptions.style.display == "block") {
+                            fontOptions.style.display = "none"
+                            document.getElementById('fontDiv').classList.add('collapsed');
+                        } else {
+                            fontOptions.style.display = "block"
+                            document.getElementById('fontDiv').classList.remove('collapsed');
+                        }
+                    };
+
+
+                    document.getElementById('colorCheckbox').onclick = function () {
+                        disableColor = !disableColor;
+                        setColor();
+                    };
+
+                    document.getElementById('ghostCheckbox').onclick = function () {
+                        enableGhost = !enableGhost;
+                        setGhost();
+                    };
+
+                    /*             document.getElementById('langIcon').onclick = function () {
+                                    updatelanglist()
+                                    document.getElementById('langPopup').style.display = 'block';
+                                }; */
+
+                    document.querySelectorAll('.close').forEach(closeButton => {
+                        closeButton.onclick = function () {
+                            this.parentElement.parentElement.style.display = 'none'; // Hide only the respective popup
+                            console.log("click");
+                        };
+                    }
+                    );
+
+                    document.getElementById('fontSizeSlider').oninput = function () {
+                        fontScale = this.value;
+                        setSize();
+                        document.getElementById('fontSizeValue').innerText = fontScale + '%';
+
+                        // Growing the root font-size grows everything above the slider in the
+                        // popup too, pushing it down the screen mid-drag. The slider sits last in
+                        // the popup, so just pin the scroll to the bottom while dragging to keep
+                        // it in place instead of tracking the exact movement.
+                        const popupContent = this.closest('.popup-content');
+                        if (popupContent) {
+                            popupContent.scrollTop = popupContent.scrollHeight;
+                        }
+                    };
+
+                    document.getElementById('connectionIndicator').onclick = function () {
+
+                        if (isConnected == false) {
+                            window.location.reload();;
+                        }
+                    };
+
+                    if (mode != "opmonitor") {
+
+                        document.getElementById('logo').onclick = function () {
+                            if (fullscreen == false) {
+                                document.getElementById('fsContainer').requestFullscreen();
+                                fullscreen = true;
+                            }
+                            else {
+                                document.exitFullscreen();
+                                fullscreen = false;
+                            }
+                        };
+
+                        document.addEventListener('keydown', (event) => {
+                            if (event.key === 'f') {
+                                if (fullscreen == false) {
+                                    document.getElementById('fsContainer').requestFullscreen();
+                                    fullscreen = true;
+                                    document.getElementById('logo').style.display = 'none';
+                                }
+                                else {
+                                    document.exitFullscreen();
+                                    fullscreen = false;
+                                    if (mode == "index") {
+                                        document.getElementById('logo').style.display = 'block';
+                                    }
+                                }
+                            }
+                        });
+                    };
+
+                    if (mode == "monitor") {
+                        document.getElementById("titlebar").style.display = "block";
+                        settingsIcon.classList.add('invisible');
+
+                        if (OSName === "windows") {
+                            settingsIcon.classList.add('windows');
+                        }
+                        
+                    };
+
+
+
+                    document.addEventListener('click', function (event) {
+                        // Check if the click happened outside of popup-content and is not from a popup-opener
+                        if (!event.target.closest('.popup-content') && !event.target.closest('.icon')) {
+                            // Close all popups
+                            var popups = document.querySelectorAll('.popup');
+                            for (var i = 0; i < popups.length; i++) {
+                                if (popups[i].style.display == 'block') {
+                                    popups[i].style.display = 'none';
+                                }
+                            }
+                            settingsOpen = false;
+                        }
+                    });
 
 
 
 
 
-        })();
+            }) ();
 
     </script>
 </body>

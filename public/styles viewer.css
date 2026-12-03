@@ -390,6 +390,10 @@ body {
     border: 2px solid rgb(37, 37, 37);
 }
 
+.windows {
+    margin-top: 20px;
+}
+
 .settingsBox {
     cursor: pointer;
     margin: 20px auto;
