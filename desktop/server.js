@@ -18,9 +18,13 @@
 
 const express = require('express');
 const dotenv = require('dotenv');
-dotenv.config(); // must run before io.js/localOutputs.js are required below, since localOutputs.js builds its initial OSC socket from process.env as soon as it's required
-const axios = require('axios');
 const path = require('path');
+// Explicit path, not cwd-relative: in the packaged app the process cwd isn't guaranteed to be
+// this directory, so the default dotenv.config() can silently fail to find .env there. Must
+// also run before io.js/localOutputs.js are required below, since localOutputs.js builds its
+// initial OSC socket from process.env as soon as it's required.
+dotenv.config({ path: path.join(__dirname, '.env') });
+const axios = require('axios');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const { spawn } = require('child_process');
