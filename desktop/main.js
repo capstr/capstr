@@ -19,7 +19,7 @@
 //MANAGES THE ELECTRON MAIN PROCESS - WINDOWS, IPC, AND FORKING THE SERVER PROCESS
 
 //IMPORTS
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const { fork } = require('child_process');
 const fs = require('fs');
@@ -238,6 +238,20 @@ if (!gotTheLock) {
 
         serverProcess.on('error', (err) => {
             log(`Server process error: ${err.message}`);
+        });
+
+        serverProcess.on('message', (message) => {
+            if (message && message.type === 'log') {
+                log(`(server) ${message.message}`);
+            } else if (message && message.type === 'showfile-corrupted') {
+                const detail = message.restoredFromBackup
+                    ? 'Your previous show has been restored from its last backup.'
+                    : 'No backup was available, so Capstr has started from a blank show. Please re-import your showfile.';
+                dialog.showErrorBox(
+                    'Showfile Corrupted',
+                    `Capstr found that showfile.capstr was corrupted and could not be read.\n\n${detail}\n\nThe corrupted file was saved to:\n${message.corruptedPath}`
+                );
+            }
         });
 
         callback();

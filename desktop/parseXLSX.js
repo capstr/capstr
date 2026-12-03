@@ -19,9 +19,12 @@
 const xlsx = require('xlsx');
 const fs = require('fs');
 const path = require('path');
+const showfileActions = require('./showfileActions.js');
 
 // Get the file path from the command line arguments
 const filePath = process.argv[2];
+
+showfileActions.backupCurrent();
 
 // Read the Excel file
 const workbook = xlsx.readFile(filePath);

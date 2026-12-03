@@ -24,27 +24,26 @@ const fs = require('fs');
 const os = require('os');
 
 
-//GET THE LOG DIRECTORY AND FILE PATHS
+//GET THE LOG DIRECTORY
 const logDir = path.join(os.homedir(), 'capstr');
-const serverLogFile = path.join(logDir, 'server.log');
 
 //MAKE THE LOG DIRECTORY IF IT DOESN'T EXIST
 if (!fs.existsSync(logDir)) {
     fs.mkdirSync(logDir, { recursive: true });
 }
 
-//CREATE A WRITE STREAM FOR THE LOG FILE
-const logStream = fs.createWriteStream(serverLogFile, { flags: 'a' });
-
-//WRITE AN ENTRY TO THE LOG FILE
+//WRITE AN ENTRY TO THE LOG
+// Relays up to main.js via IPC so everything lands in one combined log. Only
+// called from server.js (or anything required directly into it), which is always
+// forked and so always has process.send available.
 const log = (message) => {
     try {
         console.log(message);
-        logStream.write(`${new Date().toISOString()} - ${message}\n`);
+        process.send({ type: 'log', message });
     } catch (err) {
-        console.error(`Failed to write to log file: ${err.message}`);
+        console.error(`Failed to relay log message: ${err.message}`);
     }
 };
 
 //METHOD FOR USE IN OTHER MODULES
-module.exports = { log };
+module.exports = { log, logDir };

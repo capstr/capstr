@@ -52,7 +52,6 @@ function sendSSEPing() {
         clients.forEach(client => {
             if (!client.res.finished) {
                 client.res.write(`data: {"keepAlive": true}\n\n`);
-                log('ping sent');
             }
         });
     } catch (error) {

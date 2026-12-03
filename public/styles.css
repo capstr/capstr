@@ -359,6 +359,7 @@ input[type=text]:focus {
 .emoji-venue       { background-image: url('/icons/opbuttons/venue.svg'); }
 .emoji-blank       { background-image: url('/icons/opbuttons/blank.svg'); }
 .emoji-trash       { background-image: url('/icons/opbuttons/trash.svg'); }
+.emoji-osc         { background-image: url('/icons/opbuttons/osc.svg'); }
 
 
 /* ==========================================================================
@@ -439,7 +440,7 @@ h3 {
 }
 
 #tabBar {
-    padding: 20px;
+    padding: 10px;
 }
 
 #tab-container {

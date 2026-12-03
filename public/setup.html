@@ -63,12 +63,14 @@
                     role="img" aria-label="setup">⚙️⚙️</span>Web</button>
             <button class="button tablink" onclick="showTab(event, 'Linetypes')"><span
                     class="custom-emoji emoji-linetype" role="img" aria-label="setup">⚙️⚙️</span>Linetypes</button>
+            <button class="button tablink" onclick="showTab(event, 'Output')"><span
+                    class="custom-emoji emoji-osc" role="img" aria-label="setup">⚙️⚙️</span>OSC</button>
         </div>
         <div id="Showfile" class="tabcontent">
             <h1 style="font-size: 2vh;">Showfile Actions</h1>
-            <input type="file" id="fileInput" style="display:none" onchange="uploadFile()">
+            <input type="file" id="fileInput" style="display:none" accept=".xlsx" onchange="uploadFile()">
             <button class="button" onclick="document.getElementById('fileInput').click()">Import .xlsx</button>
-            <input type="file" id="showfileInput" style="display:none" onchange="uploadShowfile()">
+            <input type="file" id="showfileInput" style="display:none" accept=".capstr" onchange="uploadShowfile()">
             <button class="button" onclick="document.getElementById('showfileInput').click()">Import capstr
                 showfile</button>
             <button class="button" onclick="saveCopy()">Save a copy of showfile</button>
@@ -103,6 +105,16 @@
         <input type="text" class="user-input" id="secretKey" placeholder="Enter secret key">
         <button class="button" id="setKeyButton">Set Secret Key</button>
         <p><i>Current Secret Key: <span id="currentKey">Not set</span></i></p>
+    </div>
+
+    <div id="Output" class="tabcontent">
+        <h1 style="font-size: 2vh;">Output Destination</h1>
+        <label for="oscIp">Destination IP:</label>
+        <input type="text" class="user-input" id="oscIp" placeholder="127.0.0.1">
+        <label for="oscPort">Destination Port:</label>
+        <input type="text" class="user-input" id="oscPort" placeholder="8000">
+        <button class="button" id="setOscDestinationButton">Set Destination</button>
+        <p><i>Current Destination: <span id="currentOscDestination">Not set</span></i></p>
     </div>
 
     <div id="Show Info" class="tabcontent">
@@ -175,6 +187,7 @@
             // Fetch and display the current URL and secret key on page load
             fetchCurrentUrl();
             fetchCurrentKey();
+            fetchCurrentOscDestination();
         });
 
 
@@ -351,6 +364,14 @@
             document.getElementById('currentKey').innerText = data.key || 'Not set';
         }
 
+        async function fetchCurrentOscDestination() {
+            const response = await fetch('/get-osc-destination');
+            const data = await response.json();
+            document.getElementById('oscIp').value = data.ip;
+            document.getElementById('oscPort').value = data.port;
+            document.getElementById('currentOscDestination').innerText = `${data.ip}:${data.port}`;
+        }
+
         document.getElementById('setUrlButton').addEventListener('click', async () => {
             const serverUrl = document.getElementById('serverUrl').value;
             const response = await fetch('/set-url', {
@@ -384,6 +405,25 @@
                 fetchCurrentKey();
             } else {
                 alert('Failed to set secret key');
+            }
+        });
+
+        document.getElementById('setOscDestinationButton').addEventListener('click', async () => {
+            const oscIp = document.getElementById('oscIp').value;
+            const oscPort = document.getElementById('oscPort').value;
+            const response = await fetch('/set-osc-destination', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ip: oscIp, port: oscPort })
+            });
+
+            if (response.ok) {
+                alert('Output destination set successfully!');
+                fetchCurrentOscDestination();
+            } else {
+                alert('Failed to set output destination');
             }
         });
 

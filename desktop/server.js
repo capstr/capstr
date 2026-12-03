@@ -18,6 +18,7 @@
 
 const express = require('express');
 const dotenv = require('dotenv');
+dotenv.config(); // must run before io.js/localOutputs.js are required below, since localOutputs.js builds its initial OSC socket from process.env as soon as it's required
 const axios = require('axios');
 const path = require('path');
 const jwt = require('jsonwebtoken');
@@ -39,7 +40,7 @@ appServer.use(sseRouter.appRouter);
 
 const { log } = require('./log.js');
 const { getSerial, getServerIp, getUDP, getLocalPort } = require('./io.js');
-const { sendOSCMessage, sendHexToSerialPort, createOSCServer, closeUDPPort} = require('./localOutputs.js');
+const { sendOSCMessage, sendHexToSerialPort, createOSCServer, closeUDPPort, updateOSCDestination} = require('./localOutputs.js');
 const { assemble, sendPacketToLocalClients, sendPacketToWeb } = require('./packet.js');
 const UDP = getUDP();
 const port = getLocalPort();
@@ -58,9 +59,6 @@ log('Server is starting');
 appServer.use(bodyParser.json({ limit: '50mb' }));
 appServer.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 appServer.use(cors());
-
-// Load environment variables from .env file
-dotenv.config();
 
 let webServerUrl = process.env.WEB_SERVER_URL || '';
 let secretKey = process.env.SECRET_KEY || '';
@@ -93,6 +91,19 @@ if (!webServerUrl || !secretKey) {
 log(`Initial WEB_SERVER_URL: ${webServerUrl}`);
 log(`Initial SECRET_KEY: ${secretKey}`);
 
+let oscIp = UDP.remoteAddress;
+let oscPort = UDP.remotePort;
+
+if (!process.env.OSC_IP) {
+    updateEnvFile('OSC_IP', oscIp);
+}
+
+if (!process.env.OSC_PORT) {
+    updateEnvFile('OSC_PORT', oscPort);
+}
+
+log(`Initial OSC destination: ${oscIp}:${oscPort}`);
+
 function updateEnvFile(key, value) {
     const envPath = path.join(__dirname, '.env');
     const envVars = dotenv.parse(fs.readFileSync(envPath));
@@ -124,6 +135,20 @@ appServer.get('/get-secret-key', (req, res) => {
     res.json({ key: secretKey ? '********' : 'Not set' });
 });
 
+appServer.post('/set-osc-destination', (req, res) => {
+    oscIp = req.body.ip;
+    oscPort = parseInt(req.body.port, 10);
+    updateEnvFile('OSC_IP', oscIp);
+    updateEnvFile('OSC_PORT', oscPort);
+    updateOSCDestination(oscIp, oscPort);
+    log(`OSC destination set to ${oscIp}:${oscPort}`);
+    res.status(200).send('OSC destination set');
+});
+
+appServer.get('/get-osc-destination', (req, res) => {
+    res.json({ ip: oscIp, port: oscPort });
+});
+
 let serverip = getServerIp();
 let holding = true;
 const networks = os.networkInterfaces();
@@ -137,24 +162,6 @@ const loadShowfile = () => {showfile = showfileActions.load(); }
 
 loadShowfile();
 
-
-function formatCaption(index) {
-    if (index >= 0 && index < showfile.captions.length) {
-        const currentCaption = showfile.captions[index];
-        const lineType = currentCaption['line-type'] ? currentCaption['line-type'].toLowerCase() : 'spoken';
-        const format = showfile.linetypes[lineType] || showfile.linetypes['spoken'];
-        currentCaption.format = format;
-        console.log(currentCaption);
-        return currentCaption;
-    } else {
-        console.error('Index out of bounds');
-        return null;
-    }
-}
-
-const index = 0;
-const currentCaption = formatCaption(index);
-console.log('Current Caption:', currentCaption);
 
 let currentIndex = 0;
 //let clients = [];
@@ -191,7 +198,6 @@ const setCurrentCaptionObject = (index) => {
     }
    
     return currentCaptionObject;
-    console.log(currentCaptionObject)
 };
 
 let currentCaptionObject = setCurrentCaptionObject(0);
@@ -199,9 +205,6 @@ let currentCaptionObject = setCurrentCaptionObject(0);
 function localhostOnly(req, res, next) {
     const serverIp = getServerIp(); // Get the server's IP address
     const clientIp = extractClientIp(req); // Extract the client's IP address
-
-    console.log(`Request from host: ${req.hostname}, IP: ${clientIp}`);
-    console.log(`Allowed IP: ${serverIp}`);
 
     // Allow only if the client's IP matches the server's IP
     if (clientIp === serverIp) {
@@ -266,7 +269,6 @@ appServer.post('/view-webserver', async (req, res) => {
 });
 
 appServer.post('/send-packet', async (req, res) => {
-    log('Received request to /send-packet with body:', JSON.stringify(req.body));
     const { currentCaptionIndex } = req.body; // Extract currentCaptionIndex from request body
 
     if (currentCaptionIndex === undefined || currentCaptionIndex < 0 || currentCaptionIndex >= showfile.captions.length) {
@@ -293,10 +295,8 @@ appServer.post('/send-packet', async (req, res) => {
 
 
 appServer.post('/send-live-packet', async (req, res) => {
-    log('Received request to /send-live-packet with body:', JSON.stringify(req.body));
     const { liveInput } = req.body; // Extract currentCaptionIndex from request body
-    console.log(liveInput);
-    
+
     const packet = assemble(currentCaptionObject, holding, liveInput);
     sendPacketToLocalClients(packet);
 
@@ -312,7 +312,6 @@ appServer.post('/send-live-packet', async (req, res) => {
 
 appServer.post('/hold', async (req, res) => {
     holding = true;
-    log('holding');
     res.status(200).send('Held');
 });
 
@@ -321,13 +320,11 @@ appServer.post('/check-hold', async (req, res) => {
 });
 
 appServer.post('/check-index', async (req, res) => {
-    console.log("checking")
     res.status(200).json(currentIndex);
 });
 
 appServer.post('/start', async (req, res) => {
     holding = false;
-    log('starting');
     res.status(200).send('Resumed');
 });
 
@@ -340,7 +337,6 @@ appServer.get('/showfile', (req, res) => {
         log('Request received for /showfile');
         //const showfile = JSON.parse(fs.readFileSync(showfilePath, 'utf8'));
         res.json(showfile);
-        log('showfile.capstr sent successfully');
     } catch (error) {
         log('Error reading showfile.capstr: ' + error);
         res.sendStatus(500);
@@ -352,11 +348,9 @@ appServer.get('/showfile', (req, res) => {
 appServer.post('/update-line', (req, res) => {
     try {
         log('Request received for /update-line');
-        console.log(req.body);
         const message = req.body;
         const oldChar = showfile.captions[message.index].character;
         showfileActions.updateLine(showfile, message.index, message.line, message.character, oldChar, message.linetype);
-        log('showfile.capstr updated successfully');
         res.sendStatus(200);
         loadShowfile();
         syncWithWeb();
@@ -367,20 +361,18 @@ appServer.post('/update-line', (req, res) => {
     }
 })
 
-// Endpoint to update a line in the showfile
+// Endpoint to add a linetype to the showfile
 appServer.post('/add-linetype', (req, res) => {
     try {
-        log('Request received for /update-line');
-        console.log(req.body);
+        log('Request received for /add-linetype');
         const message = req.body;
         showfileActions.addLinetype(showfile, message.linetype);
-        log('showfile.capstr updated successfully');
         res.sendStatus(200);
         loadShowfile();
         syncWithWeb();
 
     } catch (error) {
-        log('Error updating line: ' + error);
+        log('Error adding linetype: ' + error);
         res.sendStatus(500);
     }
 })
@@ -389,10 +381,8 @@ appServer.post('/add-linetype', (req, res) => {
 appServer.post('/split-line', (req, res) => {
     try {
         log('Request received for /split-line');
-        console.log(req.body);
         const message = req.body;
         showfileActions.splitLine(showfile, message.index, message.line1, message.line2);
-        log('showfile.capstr updated successfully');
         res.sendStatus(200);
         loadShowfile();
         syncWithWeb();
@@ -406,12 +396,10 @@ appServer.post('/split-line', (req, res) => {
 appServer.post('/delete-line', (req, res) => {
     try {
         log('Request received for /delete-line');
-        console.log(req.body);
         const message = req.body;
         const index = message.index;
         const oldChar = showfile.captions[message.index].character;
         showfileActions.deleteLine(showfile, index, oldChar);
-        log('showfile.capstr updated successfully');
         res.sendStatus(200);
         loadShowfile();
         syncWithWeb();
@@ -426,7 +414,6 @@ appServer.get('/captions', (req, res) => {
     try {
         log('Request received for /captions');
         res.json(showfile.captions);
-        log('captions sent successfully');
     } catch (error) {
         log('Error reading captions: ' + error);
         res.sendStatus(500);
@@ -435,11 +422,10 @@ appServer.get('/captions', (req, res) => {
 
 appServer.get('/linetypes', (req, res) => {
     try {
-        log('Request received for /captions');
+        log('Request received for /linetypes');
         res.json(showfile.linetypes);
-        log('captions sent successfully');
     } catch (error) {
-        log('Error reading captions: ' + error);
+        log('Error reading linetypes: ' + error);
         res.sendStatus(500);
     }
 });
@@ -448,7 +434,6 @@ appServer.get('/server-ip', (req, res) => {
     try {
         log('Requested IP');
         res.json(serverip + ':' + port);
-        log('IP sent successfully');
     } catch (error) {
         log('Error returning IP: ' + error);
         res.sendStatus(500);
@@ -462,7 +447,6 @@ appServer.post('/update-showfile', (req, res) => {
         // also pushes whichever language setup.html's selector chose to the front of
         // showinfo.languages and every caption's line array, then writes
         showfileActions.setPrimaryLanguage(showfileUpdate, showfileUpdate.showinfo['primary-language']);
-        log('showfile.capstr updated successfully');
         res.sendStatus(200);
         loadShowfile();
         syncWithWeb();
@@ -560,7 +544,6 @@ appServer.get('/show-setup-client', (req, res) => {
         holding: holding
     };
     res.status(200).json(showSetupData);
-    console.log(showSetupData)
 });
 
 appServer.post('/upload-showfile', upload.single('file'), (req, res) => {

@@ -72,11 +72,10 @@ function assemble(currentCaptionObject, holding, liveInput) {
     };
 }
 
-    console.log(packetData);
-
     // line is [primary language, ...translations] for normal captions, or a plain string for live input;
     // OSC/serial hardware outputs always get the primary language only
     const primaryLine = Array.isArray(packetData.line) ? packetData.line[0] : packetData.line;
+    log('caption sent: ' + primaryLine);
 
     const packetJSON = JSON.stringify(packetData);
     const captionText = packetData.character + ": " + primaryLine;

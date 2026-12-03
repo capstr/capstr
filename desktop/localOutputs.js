@@ -23,7 +23,7 @@ const { electron } = require('process');
 
 const textTools = require('./textTools.js');
 const { getSerial, getServerIp, getUDP, getLocalPort } = require('./io.js');
-const UDP = getUDP();
+let UDP = getUDP();
 const port = getLocalPort();
 const { log } = require('./log.js');
 
@@ -78,8 +78,6 @@ function sendOSCMessage(input, address){
 
 // Function to send hex string to the first serial port
 function sendHexToSerialPort(hexString) {
-    log("function actually called");
-
     try {
     const serialPortPath = getSerial(); // Get the serial port path from the environment variable
     log(`Selected Serial Port: ${serialPortPath}`);
@@ -131,6 +129,14 @@ function closeUDPPort() {
     try { udpPort.close(); } catch (e) {}
 }
 
+// CLOSE THE CURRENT OSC SOCKET AND REOPEN IT AGAINST A NEW DESTINATION, NO RESTART NEEDED
+function updateOSCDestination(remoteAddress, remotePort) {
+    UDP = { remoteAddress, remotePort };
+    closeUDPPort();
+    createOSCServer();
+    log(`OSC destination updated to ${remoteAddress}:${remotePort}`);
+}
+
 // YOUTUBE LIVE CAPTIONS
 // Reverse-engineered wire format (not officially documented by YouTube): POST plain text
 // to the stream's Captions Ingestion URL (YOUTUBE_CAPTION_URL in .env) with an incrementing
@@ -150,4 +156,4 @@ function sendYouTubeCaption(text) {
     postYouTubeCaptionBody(text);
 }
 
-module.exports = { sendOSCMessage, sendHexToSerialPort, createOSCServer, closeUDPPort};
+module.exports = { sendOSCMessage, sendHexToSerialPort, createOSCServer, closeUDPPort, updateOSCDestination};

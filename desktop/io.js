@@ -42,9 +42,12 @@ function getSerial() {
         log('Error getting serial port: ' + error);
 }}
 
-// PULL UDP PORT AND IP FOR OSC (CURRENTLY HARDCODED TO 8000 AND 127.0.0.1 FOR NOW)
+// PULL UDP DESTINATION IP AND PORT FOR OSC FROM ENV, OR DEFAULT TO 127.0.0.1:8000
 function getUDP() {
-    return {remoteAddress: "127.0.0.1", remotePort: 8000};
+    return {
+        remoteAddress: process.env.OSC_IP || "127.0.0.1",
+        remotePort: parseInt(process.env.OSC_PORT, 10) || 8000
+    };
 }
 
 // METHODS FOR USE IN OTHER MODULES

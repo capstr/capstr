@@ -17,22 +17,46 @@
  */
 
 //IMPORTS
-const { log } = require('./log.js');
+const { log, logDir } = require('./log.js');
 const fs = require('fs');
 const path = require('path');
 
 // Define the paths for showfile.json and blankshowfile.json
 const filepath = path.join(__dirname, 'showfile.capstr');
 const blankshowfilePath = path.join(__dirname, 'blankshowfile.capstr');
+const internalBackupPath = path.join(__dirname, 'showfile_backup.capstr');
+const externalBackupPath = path.join(logDir, 'showfile_backup.capstr');
+const corruptedPath = path.join(logDir, 'showfile.capstr.corrupted');
+
 
 // Load the showfile.capstr JSON file into memory as parsed object
 const load = () => {
     try {
         return JSON.parse(fs.readFileSync(filepath, 'utf8'));
     } catch (error) {
-        console.error('Error loading showfile.capstr:', error);
-        log('Error loading showfile.capstr: ' + error);
-        process.exit(1);
+        fs.copyFileSync(filepath, corruptedPath);
+        log('showfile.capstr was corrupted, attempting restore from backup. Corrupted file saved to ' + corruptedPath);
+
+        if (fs.existsSync(internalBackupPath)) {
+            try {
+                fs.copyFileSync(internalBackupPath, filepath);
+                const restored = JSON.parse(fs.readFileSync(filepath, 'utf8'));
+                log('Restored from backup');
+                if (process.send) {
+                    process.send({ type: 'showfile-corrupted', corruptedPath, restoredFromBackup: true });
+                }
+                return restored;
+            } catch (restoreError) {
+                log('Backup restore failed: ' + restoreError);
+            }
+        }
+
+        fs.copyFileSync(blankshowfilePath, filepath);
+        log('Starting from blank showfile');
+        if (process.send) {
+            process.send({ type: 'showfile-corrupted', corruptedPath, restoredFromBackup: false });
+        }
+        return JSON.parse(fs.readFileSync(filepath, 'utf8'));
     }
 };
 
@@ -57,7 +81,21 @@ const test = () => {
 
 // Copy a existing capstr formatted showfile to the internal showfile.capstr file
 const upload = (uploadPath) => {
+    backupCurrent();
     fs.renameSync(uploadPath, filepath);
+}
+
+function backupCurrent() {
+    if (fs.existsSync(filepath)) {
+        try {
+            fs.copyFileSync(filepath, internalBackupPath);
+            fs.copyFileSync(filepath, externalBackupPath);
+            log('Backing up current showfile.capstr');
+        } catch (error) {
+            log('Error backing up showfile.capstr:', error);
+            process.exit(1);
+        }
+    }
 }
 
 
@@ -138,9 +176,9 @@ const addLinetype = (showfile, linetype) => {
         'small-caps': false,
         'square-brackets': false,
     }
-    showfile.linetypes[linetype] = { ...blankFormat};
+    showfile.linetypes[linetype] = { ...blankFormat };
     write(showfile);
 }
 
 // Methods for use in other modules
-module.exports = { load, upload, filepath, write, test, updateLine, splitLine, deleteLine, addLinetype, setPrimaryLanguage };
+module.exports = { load, upload, filepath, write, test, updateLine, splitLine, deleteLine, addLinetype, setPrimaryLanguage, backupCurrent };
