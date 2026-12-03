@@ -72,6 +72,7 @@
             <button class="button" onclick="document.getElementById('showfileInput').click()">Import capstr
                 showfile</button>
             <button class="button" onclick="saveCopy()">Save a copy of showfile</button>
+            <button class="button" onclick="saveExcel()">Export .xlsx</button>
         </div>
 
         <div id="Characters" class="tabcontent">
@@ -312,11 +313,11 @@
                     if (!showfile.characters[chrName].names) {
                         showfile.characters[chrName].names = [];
                     }
-                    
-                    showfile.characters[chrName].names[langIndex] = input.value;
-                    
 
-                    
+                    showfile.characters[chrName].names[langIndex] = input.value;
+
+
+
                 });
 
                 const saveResponse = await fetch('/update-showfile', {
@@ -450,6 +451,35 @@
                     console.log('Copy of showfile.capstr saved');
                 })
                 .catch(error => console.error('Error saving copy of showfile.capstr:', error));
+        }
+
+
+        async function saveExcel() {
+            console.log('Saving a copy of showfile.capstr');
+                try {
+                    const response = await fetch('/export-excel', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: ''
+                    });
+
+                    const blob = await response.blob();
+
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'export.xlsx';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    console.log('XSLSX export saved');
+                }
+                catch(error) {
+                    
+                console.error('Error saving copy of showfile.capstr:', error)  }
+
         }
         let serverip = '';
 

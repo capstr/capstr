@@ -1,11 +1,10 @@
 {
   "showinfo": {
-    "name": "this show",
+    "name": "blank show",
     "venue": "capstr",
     "primary-language": "English",
     "languages": [
-      "English",
-      "French"
+      "English"
     ]
   },
   "linetypes": {
@@ -40,18 +39,25 @@
       "square-brackets": false
     }
   },
-  "characters": [
-    {
-      "name": "character 1",
-      "color": "#ffffff"
-    }
-    
-  ],
+  "characters": {
+      "CHARACTER 1": {
+      "color": "#ffffff",
+      "font": "default",
+      "names": [
+        "CHARACTER 1"
+      ]
+    }  
+  },
   "captions": [
-    {
-      "line": "caption",
-      "character": "Blank",
-      "line-type": "SPOKEN",
+        {
+      "line": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "character": "CHARACTER 1",
+      "line-type": "spoken",
       "flag": false
     }
    

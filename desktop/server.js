@@ -31,6 +31,8 @@ const cors = require('cors');
 const appServer = express();
 const { SerialPort } = require('serialport');
 const robot = require('robotjs');
+const xlsx = require('xlsx');
+const { writeXLSX } = require('./writeXLSX.js');
 
 const sseRouter = require('./sse.js');
 appServer.use(sseRouter.appRouter);
@@ -506,6 +508,26 @@ appServer.post('/upload-excel', upload.single('file'), (req, res) => {
         });
     });
 });
+
+
+// Endpoint to handle file upload and process with readshow.js
+appServer.post('/export-excel', (req, res) => {
+    try {
+        log('Request received to export showfile to XLSX');
+        
+        const workbook = writeXLSX();
+        const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+        res.setHeader('Content-Disposition', 'attachment; filename=export.xlsx');
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.send(buffer);
+        log('showfile exported to XLSX successfully');
+    } catch (error) {
+        log('Error exporting showfile to XLSX: ' + error);
+        res.sendStatus(500);
+    }
+});
+
 
 async function syncWithWeb() {
 
