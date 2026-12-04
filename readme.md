@@ -149,11 +149,9 @@ Captions will appear on this page when the show is running and the operator star
 
 With the settings icon in the top right, audiences can choose a typeface from the bundled selection (a generic sans-serif, times new roman, comic sans and open dyslexic), adjust their font size, turn on or off the per-character color coding, and choose if they would like to see a ghost version of the previous two captions (in case they missed them ):
 
-<img width="1206" height="1832" alt="IMG_0623" src="https://github.com/user-attachments/assets/7a788a26-9c38-4f8a-803f-8fdc10afff93" />
-<img width="1206" height="1847" alt="IMG_0622" src="https://github.com/user-attachments/assets/89ccc96a-bb47-4088-8c90-433dd78fb210" />
+<img width="402" height="610" alt="IMG_0623" src="https://github.com/user-attachments/assets/7a788a26-9c38-4f8a-803f-8fdc10afff93" /> <img width="402" height="616" alt="IMG_0622" src="https://github.com/user-attachments/assets/89ccc96a-bb47-4088-8c90-433dd78fb210" />
 
-capstr works best with phones in portrait mode - due to iPhones not allowing the address bar to be hidden in browser, things work can look a little busy in landscape:*<img width="1148" height="968" alt="Screenshot—Capstr-2026—12-03-16_05_00" src="https://github.com/user-attachments/assets/ec7d11ae-c651-4904-93c7-e3b7fb273383" />
-
+capstr works best with phones in portrait mode - due to iPhones not allowing the address bar to be hidden in browser, things work can look a little busy in landscape:*
 *<img width="1311" height="603" alt="IMG_0624" src="https://github.com/user-attachments/assets/53c7bf02-9540-4cac-8f7c-1b238def3193" />
 
 ## Editing Captions
