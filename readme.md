@@ -60,12 +60,16 @@ Use the following format for your caption script.
 | [Offstage] | stage direction | Sound of an alarm | son d’une alarme |
 
 
+
 ### Important notes on formatting:
 
 - make sure the 'character' and 'type' columns are spelt correctly and lowercase as in the example
 - you can have as many language columns for translations as you desire - name these as actual languages they represent but precede them with an asterisk (*), so that capstr knows that these columns are dialog lines
 - the character name in any rows with a linetype "title" will be excluded from the character list, so you can put scene numbers in there and subtitles in the dialog columns
 - Currently, translations of character names are not supported
+
+### Exporting as xlsx
+You can also export your showfile in xlsx format - ***but bear in mind that this will not include character color-coding, venue / show info, linetype formatting or character names in other languages***
 
 ## Importing a capstr showfile
 
@@ -226,6 +230,11 @@ Capstr also sends captions out over OSC, for you to use in the media server of y
 Currently, capstr sends captions out at the address /capstr as a string in the format {character}: {line in primary language}
 
 capstr also sends out all data per caption as a JSON object to the address /capstrjson so you can parse that in your media server to pull character name, specific language, color etc for more advanced control.
+
+## Logs and troubleshooting
+If something goes wrong, one of the first things to do is to just restart capstr. If that does not work, check your network connection to either the webserver or the local network.
+Capstr backs up your showfile to a folder called capstr in your home directory, along with a log file called app.log - these can be used to troubleshoot any issues.
+If your showfile is corrupted somehow, capstr will revert to a blank showfile and save your corrupted showfile to that same folder for forensics.
 
 
 ## Thanks & credits
