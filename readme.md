@@ -77,7 +77,8 @@ After importing a xlsx or a .capstr showfile, under **Setup>Character** you can 
 
 Capstr will update this list as lines are edited in the main operator menu in edit mode.
 
-<img width="1157" height="991" alt="SCR-20261125-pjan" src="https://github.com/user-attachments/assets/5acc1df9-a2c1-4be0-a683-08e76da60db5" />
+<img width="1148" height="968" alt="Screenshot—Capstr-2026—12-03-16_05_00" src="https://github.com/user-attachments/assets/4ac2db4a-83be-4b09-ad4a-bfd87446d71b" />
+
 
 ## Linetypes
 
@@ -87,7 +88,7 @@ Linetypes can be named anything you want - but the type "title" is special as it
 
 Linetypes present in the showfile are listed on the Setup > Linetypes page. here you can select formatting styles and text-decoration to help indicate the different things those captions might be representing. For example a line sing by a character in a show might use a "sung" linetype which wraps the text in musical notes, while a "music" linetype might indicate a song playing over the speakers and utilise both the musical notes and italics / square brackets.
 
-<img width="1157" height="991" alt="SCR-20261125-pjds" src="https://github.com/user-attachments/assets/bec34ae1-534c-4e71-a7b1-a689ecb121ae" />
+<img width="1148" height="968" alt="Screenshot—Capstr-2026—12-03-16_05_33" src="https://github.com/user-attachments/assets/44b304f0-7cdb-4a4b-9904-d6f40f5febdd" />
 
 *Each caption can be reassigned to a different linetype using the dropdown list next to it in the main operator view.*
 
@@ -126,7 +127,7 @@ If you need to send a short specific message - perhaps an announcement or an ad-
 You can send a blank caption with the **Blank** button.
 
 If you have a longer section that needs to be transcribed, open the LiveType window, and there is a larger box to type in. These captions are continuously sent as you type. 
-*You could use your computer's dictation feature with this box to live-transcribe speech*
+*You could use your computer's dictation feature with this box to live-transcribe speech - on Mac, this is often triggered by pressing the globe keyboard button twice, and on windows is win+H. Check your computer's built-in dictation settings to customize the keyboard shortcut and to choose which microphone to use.*
 
 ## Viewing Captions
 
@@ -140,8 +141,7 @@ This should point to either *capstr.local:{port}*, *{ip address}:{port}*, or you
 
 Once on this page, users are greeted by an information page that tells them to silence their phones and dim their brightness - and to be courteous and not distract others by using their phones to do other things liek respond to texts or emails or scroll social media.
 
-<img width="570" height="999" alt="SCR-20261125-pjke" src="https://github.com/user-attachments/assets/d977c9f1-e364-490c-8426-e9ae48f665cc" />
-
+<img width="603" height="1311" alt="IMG_0621" src="https://github.com/user-attachments/assets/2510ea06-6fac-4ee3-8026-edf67a78c284" />
 
 After they hit proceed, they see a welcome text that includes the venue and show name you set up in **setup > venue / show info**. 
 
@@ -149,10 +149,12 @@ Captions will appear on this page when the show is running and the operator star
 
 With the settings icon in the top right, audiences can choose a typeface from the bundled selection (a generic sans-serif, times new roman, comic sans and open dyslexic), adjust their font size, turn on or off the per-character color coding, and choose if they would like to see a ghost version of the previous two captions (in case they missed them ):
 
-<img width="472" height="343" alt="SCR-20261125-pjws" src="https://github.com/user-attachments/assets/aae7c638-6ed5-4730-92f6-35b2f68bf187" />
-<img width="560" height="1064" alt="SCR-20261125-pjqq" src="https://github.com/user-attachments/assets/332403a2-7bad-4ab4-86e5-5851c18476c8" />
+<img width="1206" height="1832" alt="IMG_0623" src="https://github.com/user-attachments/assets/7a788a26-9c38-4f8a-803f-8fdc10afff93" />
+<img width="1206" height="1847" alt="IMG_0622" src="https://github.com/user-attachments/assets/89ccc96a-bb47-4088-8c90-433dd78fb210" />
 
-*Currently, capstr works best with phones in portrait mode - a future update will work on optimizing the experience in landscape*
+capstr works best with phones in portrait mode - due to iPhones not allowing the address bar to be hidden in browser, things work can look a little busy in landscape:*<img width="1148" height="968" alt="Screenshot—Capstr-2026—12-03-16_05_00" src="https://github.com/user-attachments/assets/ec7d11ae-c651-4904-93c7-e3b7fb273383" />
+
+*<img width="1311" height="603" alt="IMG_0624" src="https://github.com/user-attachments/assets/53c7bf02-9540-4cac-8f7c-1b238def3193" />
 
 ## Editing Captions
 
@@ -180,6 +182,8 @@ To edit the dialog of one of the other languages in your showfile, you must set 
 You can use capstr to drive captions on an external display like a tv screen or projector, by opening the **Monitor** window, moving it on to that external display and going into Full-Screen mode by hitting **F** on the keyboard. (Hitting F again restores windowed mode.)
 
 *You can edit font choice, size and language choice with the settings icon that appears upon hovering in the top right corner.*
+
+<img width="1178" height="913" alt="Screenshot—Electron-2026—12-03-16_20_47" src="https://github.com/user-attachments/assets/66a72d7c-702e-4c74-8870-23b6af0a8bae" />
 
 *NOTE: On Mac, this functionality requires **"Displays have seperate spaces"** to be enabled in your system **Settings > Desktop & Dock***
 
@@ -216,6 +220,14 @@ To map a different web address to your capstr webserver, purchase the domain you
 
 ***If/when you update capstr at any point, it is a good idea to re-deploy to your webserver, to ensure compatibility continues (future capstr updates may break the connection with older versions of the webserver).***
 
+## OSC
+Capstr also sends captions out over OSC, for you to use in the media server of your choice. You can set this up in Setup > OSC:
+
+<img width="914" height="173" alt="Screenshot—Capstr-2026—12-03-16_05_19" src="https://github.com/user-attachments/assets/42ec8247-3fe0-4514-8afb-95d11484d615" />
+
+Currently, capstr sends captions out at the address /capstr as a string in the format {character}: {line in primary language}
+
+capstr also sends out all data per caption as a JSON object to the address /capstrjson so you can parse that in your media server to pull character name, specific language, color etc for more advanced control.
 
 
 ## Thanks & credits
