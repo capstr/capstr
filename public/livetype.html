@@ -27,7 +27,7 @@
 <body>
 
     <h1>LiveType</h1>
-    <div><button class="button" onclick="triggerWindowsDictation()">Start Listening</button></div>
+   <!--  <div><button class="button" onclick="triggerWindowsDictation()">Start Listening</button></div> -->
     <div><textarea id="editableText" class="user-input" rows="10" cols="50" placeholder="Type something here..."></textarea></div>
 
     <script>
@@ -47,7 +47,7 @@
 
         
 
-// Function to trigger Windows Dictation
+/* // Function to trigger Windows Dictation
 function triggerWindowsDictation() {
 
     const inputField = document.getElementById('editableText');
@@ -62,7 +62,7 @@ function triggerWindowsDictation() {
     .then(response => response.json())
     .then(data => console.log('Dictation triggered:', data))
     .catch(error => console.error('Error triggering dictation:', error));
-}
+} */
 
 // Set an interval to check for changes in the textarea value
 setInterval(() => {
